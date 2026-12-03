@@ -29,7 +29,8 @@ Argus started at SprintHack@ND (October 2026) and grew into a live radio monitor
 | Uploaded recordings and lists of known emitters | Diana | `pipeline/uploads.py`, `frontend/components/added-files.tsx` | #18 |
 | App made live-only: Laya scan, demo scenes and scan page taken out (code archived) | Gabriel | `pipeline/server.py`, `frontend/` | #19 |
 | Combined app: sign-in, Overview, RF expert (Gabriel's monitor), Reliability and data, nav bar | Diana | `frontend/components/app-shell.tsx`, `nav-bar.tsx`, `overview.tsx`, `sign-in.tsx`, `role-menu.tsx` | #18 |
-| Direction to drones from the squad simulation | Juan (simulation), Diana (connection to the app) | `direction-sim/`, `pipeline/direction.py`, `frontend/components/direction-panel.tsx` | #20 |
+| Direction to drones from the squad simulation | Juan (simulation), Diana (connection to the app) | `direction-sim/`, `pipeline/direction.py`, `frontend/components/direction-page.tsx` | #20 |
+| Direction tab with sensors connected; sensor bar and antenna setup; reliability sets (earlier model restored, your added data); live "How Argus is thinking"; logo opens role selection | Diana | `frontend/components/direction-page.tsx`, `sensor-bar.tsx`, `backend-view-w5.tsx`, `added-data-view.tsx`, `live-thinking.tsx`, `pipeline/added_data.py` | – |
 
 ## Gabriel Marques
 
@@ -53,7 +54,10 @@ Argus started at SprintHack@ND (October 2026) and grew into a live radio monitor
 - **Uploads** of recordings and known emitters (`pipeline/uploads.py`).
 - **Data page**: Air View and Backend View (`frontend/components/data-page.tsx`, `backend-view.tsx`, `/bands`).
 - **The combined app**: Overview, RF expert, Reliability and data, nav bar, setup form (`frontend/components/app-shell.tsx` and neighbours).
-- **Direction in the app**: connected Juan's simulation to the service and the pages (`pipeline/direction.py`, `/direction`, `frontend/lib/direction.ts`, `direction-panel.tsx`).
+- **Direction in the app**: connected Juan's simulation to the service and the pages (`pipeline/direction.py`, `/direction`, `frontend/lib/direction.ts`, and the Direction (sim) tab, `direction-page.tsx`).
+- **Sensor bar and antenna setup** on the live pages (`frontend/components/sensor-bar.tsx`, `lib/sensor.ts`); the logo reopening role selection with answers kept.
+- **Reliability sets**: the earlier model's view restored and "Your added data" with its checks (`backend-view-w5.tsx`, `added-data-view.tsx`, `pipeline/added_data.py`, `/added-data`).
+- **How Argus is thinking** on live passes (`frontend/components/live-thinking.tsx`, `lib/live-thinking.ts`).
 
 ## Inez Odon
 

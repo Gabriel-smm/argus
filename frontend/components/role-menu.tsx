@@ -13,7 +13,7 @@ export const RoleMenu: FC = () => {
   const active = useProfile((s) => s.active);
   const profiles = useProfile((s) => s.profiles);
   const load = useProfile((s) => s.load);
-  const switchRole = useProfile((s) => s.switchRole);
+  const chooseRole = useProfile((s) => s.chooseRole);
   const editSetup = useProfile((s) => s.editSetup);
   const signOut = useProfile((s) => s.signOut);
   const [open, setOpen] = useState(false);
@@ -64,7 +64,7 @@ export const RoleMenu: FC = () => {
           {(
             [
               ["role.edit", editSetup],
-              ["role.switch", switchRole],
+              ["role.switch", chooseRole],
               ["role.signOut", signOut],
             ] as const
           ).map(([label, action]) => (

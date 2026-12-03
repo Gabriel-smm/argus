@@ -102,6 +102,11 @@ def load():
     return _load()
 
 
+def load_w5():
+    """The earlier wave-5 models' files (public datasets), the same shape as when they were current."""
+    return _load(RELIABILITY_W5_FILE, RADIOS_W5_FILE)
+
+
 def load_known_issues(path=KNOWN_ISSUES_FILE):
     """Known problems with the classifier's data and how they are being fixed (hand-written,
     from the data audit), or None if the file is missing or broken."""

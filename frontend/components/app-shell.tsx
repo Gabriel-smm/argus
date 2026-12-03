@@ -4,12 +4,14 @@ import { useEffect } from "react";
 
 import { ChatPanel, ChatProvider } from "@/components/chat-panel";
 import { DataPage } from "@/components/data-page";
+import { DirectionPage } from "@/components/direction-page";
 import { LanguageSync } from "@/components/language-menu";
 import { LiveSync } from "@/components/live-sync";
 import { AutoExplain } from "@/components/monitor/auto-explain";
 import { Monitor } from "@/components/monitor/monitor";
 import { NavBar } from "@/components/nav-bar";
 import { Overview } from "@/components/overview";
+import { SensorBar } from "@/components/sensor-bar";
 import { SignIn } from "@/components/sign-in";
 import { useProfile } from "@/hooks/use-profile";
 import { useView } from "@/hooks/use-view";
@@ -38,6 +40,7 @@ export function AppShell() {
   const restored = useProfile((s) => s.restored);
   const signedIn = useProfile((s) => s.active !== null);
   const editing = useProfile((s) => s.editing);
+  const choosing = useProfile((s) => s.choosing);
   const restoreProfile = useProfile((s) => s.restore);
   const view = useView((s) => s.view);
   const restoreView = useView((s) => s.restore);
@@ -58,13 +61,17 @@ export function AppShell() {
     <ChatProvider>
       <LiveSync />
       <LanguageSync />
-      {!restored ? null : !signedIn || editing ? (
+      {!restored ? null : !signedIn || editing || choosing ? (
         <SignIn />
       ) : (
         <div className="bg-background text-foreground min-h-dvh">
           <NavBar />
+          {/* The radio and antenna Argus listens with, on the live pages. */}
+          {(view === "overview" || view === "rf") && <SensorBar />}
           {view === "overview" && <Overview />}
           {view === "rf" && <RfExpertPage />}
+          {/* Juan Maddela's simulation, on its own tab: the live pages show live data only. */}
+          {view === "direction" && <DirectionPage />}
           {view === "data" && <DataPage />}
           <ChatPanel />
           <AutoExplain />

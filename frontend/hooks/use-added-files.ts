@@ -15,12 +15,22 @@ export const useAddedFiles = create<{
 }>((set, get) => ({
   files: [],
   addFiles: (list) => {
-    const added = Array.from(list).map((file) => ({ id: crypto.randomUUID(), name: file.name, text: null, check: null, file }));
+    const addedAt = new Date().toISOString();
+    const added = Array.from(list).map((file) => ({
+      id: crypto.randomUUID(),
+      name: file.name,
+      text: null,
+      check: null,
+      size: file.size,
+      addedAt,
+      file,
+    }));
     if (added.length === 0) return;
     set({ files: [...get().files, ...added.map(({ file: _file, ...item }) => item)] });
     for (const item of added) {
-      void readFile(item.file).then(({ text, check }) =>
-        set({ files: get().files.map((file) => (file.id === item.id ? { ...file, text, check } : file)) }),
+      // MAC addresses and network names are hashed before the list is kept (lib/added-files.ts).
+      void readFile(item.file).then(({ text, check, hashed, source }) =>
+        set({ files: get().files.map((file) => (file.id === item.id ? { ...file, text, check, hashed, source } : file)) }),
       );
     }
   },

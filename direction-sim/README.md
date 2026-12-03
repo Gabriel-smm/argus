@@ -92,6 +92,14 @@ presence alert.
 | "Take cover" when a drone flies at you inside 1 km | 74–84% of the time |
 | False "take cover" for a far, hovering drone | 3–5% |
 
+### Added for the Argus map (December 2026)
+
+A minimal change in `sim/argus_layer.py` so the Argus app's Direction tab can draw the squad and the bearings. Every existing field is unchanged; `/picture` gains:
+
+- `you` and each `squad` member: `east_m`, `north_m` (metres from you, east and north) and `heading_deg`.
+- each threat: `bearings`, each soldier's latest line of bearing from the last 10 s: `callsign`, `from` (`east_m`, `north_m` from you), `bearing_deg` (degrees clockwise from north) and `sigma_deg`.
+- `sensors`, one row per squad sensor for the tab's "Sensors connected" list: `callsign`, `kit` and `kit_label`, `provides` (bearing, presence only, or decoded drone and pilot), `you`, `status` (`connected` if heard in the last 3 s, `stale` up to 30 s, then `offline`), `last_heard_s`, `drone_rssi_dbm` (its latest drone report, if any in the last 10 s), `battery_pct` (always null: the simulated gear reports no battery) and `emulated: true`.
+
 ## The assistant on the phone (`sim/assistant.py`)
 
 The soldiers' phone is typically a Samsung Galaxy S23 Tactical Edition

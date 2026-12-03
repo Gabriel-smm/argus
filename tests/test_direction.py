@@ -212,3 +212,109 @@ def test_an_odd_answer_counts_as_off(monkeypatch, body):
     monkeypatch.setattr(direction.urllib.request, "urlopen", lambda *args, **kwargs: Fake())
     assert direction.fetch() is None
     assert server._direction() == {"available": False}
+
+
+# --- The Direction tab's map, and live pages staying live --------------------------------------
+
+MAPPED = {
+    "you": {"callsign": "RIFLE-2", "kit": "wearable drone detector", "east_m": 0.0, "north_m": 0.0, "heading_deg": 30},
+    "squad": [
+        {"callsign": "EW-1", "kit": "EW backpack", "east_m": -69.3, "north_m": 40.0, "heading_deg": 30},
+        {"callsign": "DF-4", "kit": "handheld direction finder", "east_m": 138.6, "north_m": -80.0, "heading_deg": 30},
+    ],
+    "threats": [
+        threat(
+            pilot={"east_m": 900.0, "north_m": 950.0, "distance_text": "about 1300 m", "direction": "northeast"},
+            bearings=[{"callsign": "EW-1", "from": {"east_m": -69.3, "north_m": 40.0}, "bearing_deg": 44.5, "sigma_deg": 3.0}],
+        )
+    ],
+}
+
+
+def test_the_map_gets_squad_positions_bearings_ellipse_and_pilot():
+    found = direction.summarize(MAPPED, RULES)
+    assert found["you"] == {"callsign": "RIFLE-2", "kit": "wearable drone detector", "east_m": 0.0, "north_m": 0.0, "heading_deg": 30}
+    assert [(m["callsign"], m["kit"], m["east_m"], m["north_m"]) for m in found["squad"]] == [
+        ("EW-1", "EW backpack", -69.3, 40.0),
+        ("DF-4", "handheld direction finder", 138.6, -80.0),
+    ]
+    (entry,) = found["threats"]
+    assert entry["ellipse"] == {"a": 40, "b": 20, "rot": 10}
+    assert entry["pilot"] == {"east_m": 900.0, "north_m": 950.0, "distance_text": "about 1300 m", "direction": "northeast"}
+    assert entry["bearings"] == [{"callsign": "EW-1", "from": {"east_m": -69.3, "north_m": 40.0}, "bearing_deg": 44.5, "sigma_deg": 3.0}]
+
+
+def test_an_older_picture_without_positions_still_works():
+    found = direction.summarize(PICTURE, RULES)
+    assert found["you"] == {"callsign": "RIFLE-2", "kit": "wearable drone detector"}
+    assert found["squad"] == [] and found["threats"][0]["bearings"] == []
+    assert found["threats"][0]["pilot"] is None
+
+
+def test_juans_layer_publishes_positions_and_bearings():
+    import sys
+    from pathlib import Path
+
+    sim_root = Path(__file__).resolve().parents[1] / "direction-sim"
+    sys.path.insert(0, str(sim_root))
+    try:
+        from sim.field_demo import build, tick
+    finally:
+        sys.path.remove(str(sim_root))
+    _cfg, squad, layer, _ = build()
+    start = 1_790_000_000.0
+    for step in range(60):
+        picture, _truth = tick(squad, layer, start + step)
+    assert {"callsign", "kit", "east_m", "north_m", "heading_deg"} <= set(picture["you"])
+    assert picture["you"]["east_m"] == 0.0 and len(picture["squad"]) == 3
+    assert all({"east_m", "north_m"} <= set(member) for member in picture["squad"])
+    for found in picture["threats"]:
+        assert {"band", "protocol", "direction", "distance_text", "trend", "actions"} <= set(found)  # Juan's fields stay
+        for line in found["bearings"]:
+            assert 0 <= line["bearing_deg"] < 360 and {"east_m", "north_m"} <= set(line["from"])
+    # One sensor row per squad member, each emulated, with its status and what it gives.
+    rows = picture["sensors"]
+    assert [row["kit"] for row in rows] == ["backpack", "wearable", "wearable", "handheld"]
+    assert [row["you"] for row in rows] == [False, True, False, False]
+    assert all(row["status"] == "connected" and row["emulated"] and row["battery_pct"] is None for row in rows)
+    assert {row["provides"] for row in rows} == {"decoded drone and pilot", "presence only", "bearing"}
+    assert direction.summarize(picture, RULES)["sensors"][0]["callsign"] == rows[0]["callsign"]
+
+
+def test_sensor_rows_pass_through_and_a_strange_status_reads_offline():
+    picture = {**MAPPED, "sensors": [
+        {"callsign": "EW-1", "kit": "backpack", "kit_label": "EW backpack", "provides": "decoded drone and pilot",
+         "status": "stale", "last_heard_s": 12.0, "drone_rssi_dbm": -71.0, "battery_pct": None},
+        {"callsign": "DF-4", "kit": "handheld", "status": "?", "last_heard_s": 90.0},
+    ]}
+    rows = direction.summarize(picture, RULES)["sensors"]
+    assert rows[0]["status"] == "stale" and rows[0]["drone_rssi_dbm"] == -71.0 and rows[0]["emulated"] is True
+    assert rows[1]["status"] == "offline"
+    assert direction.summarize(PICTURE, RULES)["sensors"] == []
+
+
+def test_live_review_cards_never_use_the_simulation(monkeypatch):
+    from pipeline import live_risk
+
+    monkeypatch.setattr(direction, "fetch", lambda *args, **kwargs: MAPPED)
+    monkeypatch.setattr(server, "_active", None)
+    snapshot = {
+        "listening": True,
+        "source": "radio",
+        "stops": [{"name": "5.8 GHz", "frequency_hz": 5.8e9, "seen": [], "wifi": None, "signals": [
+            # Above 5 GHz Wi-Fi, so it only fits a drone video link: a "Possible drone" card.
+            {"frequency_hz": 5.917e9, "bandwidth_hz": 8e6, "snr_db": 20, "class": "unknown", "confidence": 0.3,
+             "rule_class": "", "level_db": None, "distance": ""}]}],
+        "alerts": [],
+    }
+    monkeypatch.setattr(server._live, "snapshot", lambda: snapshot)
+    monkeypatch.setattr(server, "_device_clock", live_risk.DeviceClock())
+    client = TestClient(server.app)
+    assert client.post("/live/role", json={"profile": "commercial_ship"}).status_code == 200
+    assert client.get("/direction").json()["available"] is True  # the simulation is "running"
+    signal_id = next(iter(server._signals))
+    card = client.post("/review", json={"signal_id": signal_id, "profile": {"id": "commercial_ship"}}).json()["card"]
+    assert card["review_id"] == "unexpected_drone_link"
+    assert "direction" not in card
+    assert all(item["id"] != "direction" for item in card["characteristics"])
+    assert "Take cover, report it, stay put." not in card["do_now"]

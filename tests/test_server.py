@@ -185,8 +185,13 @@ def test_profiles_give_the_setup_sections_in_field_order(client):
         "Your ship",
         "Where you are",
         "Who to call",
+        "Your sensor",
     ]
     for entry in found.values():
+        # Every role is asked which antenna it uses; omnidirectional unless they say otherwise.
+        (antenna,) = [field for field in entry["setup_fields"] if field["id"] == "antenna"]
+        assert antenna["options"] == ["Omnidirectional", "Directional (patch / Yagi)", "4-antenna array"]
+        assert antenna["default"] == "Omnidirectional"
         listed = [field for section in entry["setup_sections"] for field in section["fields"]]
         assert sorted(listed) == sorted(field["id"] for field in entry["setup_fields"])
         assert all(field["hint"] for field in entry["setup_fields"])

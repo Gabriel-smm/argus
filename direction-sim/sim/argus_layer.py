@@ -59,6 +59,7 @@ class ArgusLayer:
     def __init__(self, local_idx=2, publish=None):
         self.local_idx = local_idx
         self.members = {}    # idx -> {pos, heading, kit, callsign, t}
+        self.heard = {}      # callsign -> (t, rssi dBm) of its latest drone report (for the sensor list)
         self.threats = []
         self.next_id = 1
         self.publish = publish  # e.g. cot.Multicast(): Argus's own markers go back to ATAK
@@ -80,6 +81,7 @@ class ArgusLayer:
         th = self._threat_for(rf.get("band"), rf.get("protocol"), ev["time"])
         th.freq_mhz, th.bw_mhz = float(rf.get("freq_mhz", 0)), float(rf.get("bandwidth_mhz", 1))
         sensor, kind, rssi = rf.get("sensor"), rf.get("kind"), float(rf.get("rssi_dbm", -200))
+        self.heard[sensor] = (ev["time"], rssi)
         if kind == "presence":
             th.presence[sensor] = (ev["time"], pos, rssi)
         elif kind == "lob":
@@ -179,7 +181,9 @@ class ArgusLayer:
                 if mine:
                     th.hist_rssi = (th.hist_rssi + [(now, mine[0][2], 0.0)])[-120:]
                     th.hist, th.trend_threshold_db = th.hist_rssi, 3.0
-                out.append(self._presence_only(th, now, me, heard_by, sources))
+                entry = self._presence_only(th, now, me, heard_by, sources)
+                entry["bearings"] = self._lines_of_bearing(th, now, lp)  # added for the Argus map
+                out.append(entry)
                 continue
             x, cov, method, used = est
             rel = x - lp
@@ -221,6 +225,8 @@ class ArgusLayer:
                 "uncertainty_m": nice(a), "how_located": how, "method": method,
                 "precision_note": note, "sources": sources, "actions": g["actions"],
                 "ellipse": {"a": a, "b": b2, "rot": -ang},
+                # Added for the Argus map: each soldier's latest line of bearing (east/north metres from you).
+                "bearings": self._lines_of_bearing(th, now, lp),
             }
             if th.pilot and now - th.pilot[0] <= FIX_FRESH_S:
                 pr = th.pilot[1] - lp
@@ -234,13 +240,50 @@ class ArgusLayer:
                                             ce=a / 2, callsign=f"Argus: drone ({th.band})", how="h-e",
                                             remarks=f"Located from {how}. {steps}"))
         out.sort(key=lambda d: (d["trend"] != "closer", d.get("distance_m", 1e9)))
-        pic = {"you": {"callsign": me["callsign"], "kit": DEVICE.get(me["kit"], {}).get("label", me["kit"])},
-               "squad": [{"callsign": m["callsign"], "kit": DEVICE.get(m["kit"], {}).get("label", m["kit"])}
+        pic = {"you": {"callsign": me["callsign"], "kit": DEVICE.get(me["kit"], {}).get("label", me["kit"]),
+                       **self._place(me, lp)},
+               "squad": [{"callsign": m["callsign"], "kit": DEVICE.get(m["kit"], {}).get("label", m["kit"]),
+                          **self._place(m, lp)}
                          for i, m in sorted(self.members.items()) if i != self.local_idx],
-               "threats": out}
+               "threats": out, "sensors": self._sensors(now)}
         with self.lock:
             self.picture = pic
         return pic
+
+    # Added for the Argus map (east/north metres from the local operator, bearings in degrees).
+    @staticmethod
+    def _place(member, lp):
+        rel = member["pos"] - lp
+        return {"east_m": round(float(rel[0]), 1), "north_m": round(float(rel[1]), 1),
+                "heading_deg": round(float(member["heading"]) % 360)}
+
+    PROVIDES = {"backpack": "decoded drone and pilot", "handheld": "bearing", "wearable": "presence only"}
+
+    def _sensors(self, now):
+        """One row per squad sensor: kit, what it gives, and when it was last heard (position or drone report)."""
+        rows = []
+        for i, m in sorted(self.members.items()):
+            seen = max(m["t"], self.heard.get(m["callsign"], (m["t"], None))[0])
+            ago = max(0.0, now - seen)
+            last = self.heard.get(m["callsign"])
+            rows.append({"callsign": m["callsign"], "kit": m["kit"],
+                         "kit_label": DEVICE.get(m["kit"], {}).get("label", m["kit"]),
+                         "provides": self.PROVIDES.get(m["kit"], "presence only"), "you": i == self.local_idx,
+                         "status": "connected" if ago <= 3 else "stale" if ago <= 30 else "offline",
+                         "last_heard_s": round(ago, 1),
+                         "drone_rssi_dbm": round(last[1], 1) if last and now - last[0] <= 10 else None,
+                         "battery_pct": None, "emulated": True})
+        return rows
+
+    def _lines_of_bearing(self, th, now, lp):
+        latest = {}
+        for t, sensor, start, az, sd, rssi in th.lobs:
+            if now - t <= 10:
+                latest[sensor] = (start, az, sd)
+        return [{"callsign": sensor, "from": {"east_m": round(float(start[0] - lp[0]), 1),
+                                             "north_m": round(float(start[1] - lp[1]), 1)},
+                 "bearing_deg": round(az % 360, 1), "sigma_deg": round(sd, 1)}
+                for sensor, (start, az, sd) in sorted(latest.items())]
 
     def _sources(self, th, now, est):
         out = []

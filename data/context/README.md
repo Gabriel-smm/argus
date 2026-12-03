@@ -46,6 +46,7 @@ python -m pipeline.lookup data/observations-site-demo.jsonl
 | Region in Europe, Middle East, Red Sea / Gulf, Mediterranean, Black Sea or Baltic | "Signal in the GPS band" is **Act now** (`raise_in_regions` in `review_playbook.json`, which can only raise an urgency). It is already Act now everywhere in the playbook, so today this changes nothing on screen |
 | Phones, flag | Contacts on the review cards (see below) |
 | Ship name, flag, "Where are you?", site type | The report copied from a review card |
+| **Antenna** (every role; `default` Omnidirectional) | Shown in the app's sensor bar and sets the Overview's direction line. It changes no verdict: Argus does not work out direction from any antenna yet |
 
 Each setup field's `hint` in `user_profiles.json` says this in one line under the field.
 
@@ -55,7 +56,7 @@ When a signal needs a closer look or is unknown, [pipeline/review.py](../../pipe
 
 Try it without a radio or Ollama: `python -m pipeline.review data/scenes/drone.jsonl commercial_ship`.
 
-**Drones, with the direction simulation.** When Juan Maddela's simulation (`direction-sim/`) is running, a drone card in a band it reports takes its first step from `first_step_by_direction` in `review_playbook.json` (getting closer or close: take cover, report it, stay put; moving away: report it, keep Argus running; far and holding still: report it), and adds a *Direction (simulated)* characteristic. **Find the device**: for ships, a live device not on the list gets the playbook's `guided_walk`, read on the radio's live signal level.
+**Drones, with the direction simulation.** `first_step_by_direction` in `review_playbook.json` holds the rules on distance band and trend (getting closer or close: take cover, report it, stay put; moving away: report it, keep Argus running; far and holding still: report it). `GET /direction` applies them to the simulation's drones for the Direction (sim) tab; the live review cards do not use the simulation. **Find the device**: for ships, a live device not on the list gets the playbook's `guided_walk`, read on the radio's live signal level.
 
 **Devices not on the list.** A list of known devices added in the app is the site's or ship's authorised list. A Wi-Fi or Bluetooth device (named so by the classifier, not by a band-based sample) that is normal by band but not on the list gets the **unauthorized_device** card, "Not on the ship's list" or "Not on the site's list": Check soon, raised to Act now once it has stayed more than 10 minutes (`raise_after_s`). Wi-Fi counts only when Wi-Fi frames were confirmed (`pipeline/signal_level.py`), because the Wi-Fi rule can fire on noise; with no list added, nothing is flagged. A network name or maker matching Starlink or SpaceX adds "It looks like a Starlink router." Live signals also carry a rough distance from signal strength ("About 8 m"), shown as a characteristic and on the report's rows; it is never a direction.
 

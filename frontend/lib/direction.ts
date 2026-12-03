@@ -24,11 +24,54 @@ export type DirectionThreat = {
   first_step: string | null;
   /** The band as a frequency range, for matching an Argus drone row. */
   band_hz: [number, number] | null;
+  /** Uncertainty ellipse, metres (2 sigma); `rot` in radians, for north-up drawing. */
+  ellipse?: { a: number; b: number; rot: number } | null;
+  /** Where the pilot is, when the EW backpack decoded it. */
+  pilot?: { east_m: number; north_m: number; distance_text?: string; direction?: string } | null;
+  /** Each soldier's latest line of bearing to the drone. */
+  bearings?: { callsign: string; from: { east_m: number; north_m: number }; bearing_deg: number; sigma_deg?: number }[];
+  /** Who heard it and how, in the simulation's words. */
+  sources?: string[];
+};
+
+/** A squad member: kit, and position (metres from you) and heading when the simulation gives them. */
+export type SquadMember = {
+  callsign: string;
+  kit: string;
+  east_m?: number;
+  north_m?: number;
+  heading_deg?: number;
+};
+
+/** One row of the Direction tab's "Sensors connected" list (direction-sim's per-sensor status). */
+export type SensorRow = {
+  callsign: string;
+  /** backpack | wearable | handheld | array (an Argus 4-antenna backpack) */
+  kit: string;
+  kit_label?: string | null;
+  /** "bearing" | "presence only" | "decoded drone and pilot" */
+  provides: string;
+  you: boolean;
+  status: "connected" | "stale" | "offline";
+  last_heard_s: number | null;
+  /** Its latest drone report's signal strength, when it heard one in the last 10 s. */
+  drone_rssi_dbm: number | null;
+  battery_pct: number | null;
+  /** Always true in the simulation. */
+  emulated: boolean;
 };
 
 export type DirectionSummary =
   | { available: false }
-  | { available: true; simulated: true; source: string; you: { callsign: string; kit: string }; threats: DirectionThreat[] };
+  | {
+      available: true;
+      simulated: true;
+      source: string;
+      you: SquadMember;
+      squad?: SquadMember[];
+      threats: DirectionThreat[];
+      sensors?: SensorRow[];
+    };
 
 /** The simulated threat in the band of any of these frequencies, closest first (the simulation's order). */
 export function threatFor(frequencies: readonly (number | null)[], summary: DirectionSummary | null): DirectionThreat | null {
