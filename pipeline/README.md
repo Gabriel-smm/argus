@@ -32,6 +32,7 @@ Tests are in `tests/test_<module>.py` (run `.venv/bin/python -m pytest tests` fr
 | Module | What it does | Used by | Owner |
 |---|---|---|---|
 | `context.py` | Builds the site report (`build_site_report`) and the group words the review cards use | `live_risk.py`, `review.py` | Diana |
+| `added_data.py` | The saved recordings Replay plays, with format, privacy, phone-band and licence checks, for "Your added data" | `/added-data` | Diana |
 | `uploads.py` | Lists of the site's known emitters added in the app (also reads recordings, for the archived scan) | `/live/start`, `/live/role` | Diana |
 | `inputs.py` | File checks and the `InputError` a bad file raises | `server.py`, `uploads.py` | José, Gabriel |
 | `ollama.py` | Local Ollama client: rewords two sentences of a review card when `ARGUS_POLISH=1` | `review.py` | José, Gabriel |

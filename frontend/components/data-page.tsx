@@ -1,9 +1,11 @@
 "use client";
 
 import { Barlow_Semi_Condensed, IBM_Plex_Sans } from "next/font/google";
-import { useEffect, useState, type FC, type ReactNode } from "react";
+import { useEffect, useId, useState, type FC, type ReactNode } from "react";
 
+import { AddedDataView } from "@/components/added-data-view";
 import { BackendView } from "@/components/backend-view";
+import { BackendViewW5 } from "@/components/backend-view-w5";
 import { verdictText } from "@/components/site-report";
 import { type SiteReport } from "@/lib/report-types";
 import { useCurrentReport } from "@/hooks/use-current-report";
@@ -21,6 +23,7 @@ import {
   type WatchBand,
 } from "@/lib/air-view";
 import { translateKind, useT } from "@/lib/i18n";
+import { DATA_SETS, dataSetFromSearch, searchForDataSet, type DataSet } from "@/lib/view-url";
 
 import styles from "./data-page.module.css";
 
@@ -200,14 +203,34 @@ const AirView: FC<{ report: SiteReport }> = ({ report }) => {
   );
 };
 
+/** The page's data set, kept in the URL (/?view=data&set=w5) so it can be bookmarked and shared. */
+function useDataSet(): [DataSet, (next: DataSet) => void] {
+  const [set, setSet] = useState<DataSet>("current");
+  useEffect(() => {
+    const read = () => setSet(dataSetFromSearch(window.location.search));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  const choose = (next: DataSet) => {
+    setSet(next);
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", `${pathname}${searchForDataSet(next, search)}`);
+  };
+  return [set, choose];
+}
+
 /**
- * Reliability and data: Air View (what is in the air here, live), then
- * the reliability assessment and the data sources check for the classifier the demo uses.
+ * Reliability and data: "Which model and data?" at the top, Air View (what is in the air
+ * here, live) for every choice, then the chosen set: the current model's reliability, the
+ * earlier model's (restored), or what you added.
  */
 export const DataPage: FC = () => {
   const { t } = useT();
   const current = useCurrentReport();
   const report = current?.report ?? null;
+  const [set, setSet] = useDataSet();
+  const pickerId = useId();
 
   return (
     <div className={cx(styles.page, barlow.variable, plexSans.variable)}>
@@ -217,6 +240,19 @@ export const DataPage: FC = () => {
           <p className={styles.sectionExplain} style={{ margin: "6px 0 0" }}>
             {t("nav.subtitle.data")}
           </p>
+        </div>
+
+        <div className={styles.setPicker}>
+          <label htmlFor={pickerId} className={styles.panelHead}>
+            {t("data.setLabel")}
+          </label>
+          <select id={pickerId} value={set} onChange={(event) => setSet(event.target.value as DataSet)}>
+            {DATA_SETS.map((id) => (
+              <option key={id} value={id}>
+                {t(`data.set.${id}`)}
+              </option>
+            ))}
+          </select>
         </div>
 
         <h2 className={styles.sectionTitle}>{t("data.airView")}</h2>
@@ -229,9 +265,11 @@ export const DataPage: FC = () => {
           </Panel>
         )}
 
-        <h2 className={styles.sectionTitle}>{t("data.backend")}</h2>
-        <p className={styles.sectionExplain}>{t("backend.explain")}</p>
-        <BackendView />
+        <h2 className={styles.sectionTitle}>{t(set === "added" ? "data.set.added" : "data.backend")}</h2>
+        <p className={styles.sectionExplain}>{t(`data.setExplain.${set}`)}</p>
+        {set === "current" && <BackendView />}
+        {set === "w5" && <BackendViewW5 />}
+        {set === "added" && <AddedDataView />}
       </div>
     </div>
   );

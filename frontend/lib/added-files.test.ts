@@ -35,3 +35,31 @@ test("only usable, fully read lists are sent", () => {
     { name: "known.json", text: '[{"name": "Gate radio", "frequency_mhz": 462.6}]' },
   ]);
 });
+
+test("MAC addresses and network names are stored hashed, JSON and CSV", async () => {
+  const { hashPrivate, hashValue, fileSource, listChecks } = await import("./added-files");
+  const json = JSON.stringify({ source: "Site survey 2026-12-01", emitters: [{ name: "AP", frequency_mhz: 2437, bssid: "AA:BB:CC:DD:EE:FF", ssid: "Office" }] });
+  const out = await hashPrivate(json);
+  assert.equal(out.hashed, 2);
+  assert.ok(!out.text.includes("AA:BB:CC") && !out.text.includes("Office"));
+  const row = JSON.parse(out.text).emitters[0];
+  assert.equal(row.bssid, await hashValue("aa:bb:cc:dd:ee:ff"));
+  assert.match(row.ssid, /^sha256:[0-9a-f]{16}$/);
+  // Hashing again changes nothing.
+  assert.equal((await hashPrivate(out.text)).hashed, 0);
+
+  const csv = "# licence: CC-BY-4.0\nname,frequency_mhz,mac\nTag,915,11:22:33:44:55:66\n";
+  const hashedCsv = await hashPrivate(csv);
+  assert.equal(hashedCsv.hashed, 1);
+  assert.ok(!hashedCsv.text.includes("11:22:33"));
+  assert.equal(fileSource(csv), "CC-BY-4.0");
+  assert.equal(fileSource(json), "Site survey 2026-12-01");
+
+  const checks = listChecks({ id: "1", name: "a.json", text: out.text, check: { ok: true, role: "emitters", count: 1 }, hashed: 2, source: "x" });
+  assert.deepEqual(checks.map((check) => [check.id, check.ok, check.key]), [
+    ["format", true, "data.check.formatOk"],
+    ["privacy", true, "data.check.hashed"],
+    ["cellular", true, "data.check.noIq"],
+    ["licence", true, "data.check.source"],
+  ]);
+});

@@ -111,7 +111,7 @@ cd direction-sim
 ../.venv/bin/python -m sim.field_demo      # Windows: ..\.venv\Scripts\python -m sim.field_demo
 ```
 
-It serves `http://localhost:8080/picture` (it listens on every network interface, so Windows may ask to allow it through the firewall; private networks are enough). Open **RF expert** for the **Direction (simulation)** panel; drone rows on the **Overview** gain a direction and trend tagged *simulated*. Stop it with Ctrl+C: the app shows "not running" and keeps working. Everything it shows comes from emulated sensors with assumed performance, not from the radio. See [direction-sim/README.md](../direction-sim/README.md).
+It serves `http://localhost:8080/picture` (it listens on every network interface, so Windows may ask to allow it through the firewall; private networks are enough). Open the **Direction (sim)** tab (`/?view=direction`) for the map. The Overview and RF expert pages stay live-only. Stop it with Ctrl+C: the app shows "not running" and keeps working. Everything it shows comes from emulated sensors with assumed performance, not from the radio. See [direction-sim/README.md](../direction-sim/README.md).
 
 ## 6. Without the dashboard
 

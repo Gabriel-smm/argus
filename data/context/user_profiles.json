@@ -47,6 +47,17 @@
           "label": "Company Security Officer phone",
           "type": "phone",
           "hint": "Shown with tap-to-call on your review cards"
+        },
+        {
+          "id": "antenna",
+          "label": "Antenna",
+          "options": [
+            "Omnidirectional",
+            "Directional (patch / Yagi)",
+            "4-antenna array"
+          ],
+          "default": "Omnidirectional",
+          "hint": "Shown in the sensor bar. Only a 4-antenna array can give a direction; the others give a rough distance only"
         }
       ],
       "setup_sections": [
@@ -71,6 +82,13 @@
           "title": "Who to call",
           "fields": [
             "company_cso_phone"
+          ]
+        },
+        {
+          "id": "your_sensor",
+          "title": "Your sensor",
+          "fields": [
+            "antenna"
           ]
         }
       ],
@@ -159,6 +177,17 @@
           "label": "Team leader phone",
           "type": "phone",
           "hint": "Shown with tap-to-call on your review cards"
+        },
+        {
+          "id": "antenna",
+          "label": "Antenna",
+          "options": [
+            "Omnidirectional",
+            "Directional (patch / Yagi)",
+            "4-antenna array"
+          ],
+          "default": "Omnidirectional",
+          "hint": "Shown in the sensor bar. Only a 4-antenna array can give a direction; the others give a rough distance only"
         }
       ],
       "setup_sections": [
@@ -176,6 +205,13 @@
           "fields": [
             "team_leader_phone",
             "unit_spectrum_manager_phone"
+          ]
+        },
+        {
+          "id": "your_sensor",
+          "title": "Your sensor",
+          "fields": [
+            "antenna"
           ]
         }
       ],
@@ -215,6 +251,17 @@
           "label": "Unit spectrum manager / S6 phone",
           "type": "phone",
           "hint": "Shown with tap-to-call on your review cards"
+        },
+        {
+          "id": "antenna",
+          "label": "Antenna",
+          "options": [
+            "Omnidirectional",
+            "Directional (patch / Yagi)",
+            "4-antenna array"
+          ],
+          "default": "Omnidirectional",
+          "hint": "Shown in the sensor bar. Only a 4-antenna array can give a direction; the others give a rough distance only"
         }
       ],
       "setup_sections": [
@@ -230,6 +277,13 @@
           "title": "Who to call",
           "fields": [
             "unit_spectrum_manager_phone"
+          ]
+        },
+        {
+          "id": "your_sensor",
+          "title": "Your sensor",
+          "fields": [
+            "antenna"
           ]
         }
       ],

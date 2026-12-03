@@ -19,8 +19,12 @@ type ProfileState = SavedProfile & {
   load: () => Promise<void>;
   /** Sign in as a role with its setup answers. */
   choose: (profile: string, fields: ProfileFields) => void;
-  /** Back to the sign-in page. The answers stay, so switching back is quick. */
-  switchRole: () => void;
+  /**
+   * "Who's using Argus?" is open (the logo, or Switch role). Still signed in, with every
+   * answer kept: a refresh goes back to the app, and only Sign out forgets.
+   */
+  choosing: boolean;
+  chooseRole: () => void;
   /** Forget the role and every answer, and go back to the sign-in page. */
   signOut: () => void;
   /** The setup screen is open for the signed-in role ("Edit setup"). */
@@ -78,18 +82,15 @@ export const useProfile = create<ProfileState>((set, get) => ({
 
   choose: (profile, fields) => {
     const next = { active: profile, fields: { ...get().fields, [profile]: fields } };
-    set({ ...next, editing: false });
+    set({ ...next, editing: false, choosing: false });
     save(next);
   },
 
-  switchRole: () => {
-    const next = { active: null, fields: get().fields };
-    set({ ...next, editing: false });
-    save(next);
-  },
+  choosing: false,
+  chooseRole: () => set({ choosing: true, editing: false }),
 
   signOut: () => {
-    set({ ...EMPTY_SAVED, editing: false });
+    set({ ...EMPTY_SAVED, editing: false, choosing: false });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -98,8 +99,8 @@ export const useProfile = create<ProfileState>((set, get) => ({
   },
 
   editing: false,
-  editSetup: () => set({ editing: true }),
-  stopEditing: () => set({ editing: false }),
+  editSetup: () => set({ editing: true, choosing: false }),
+  stopEditing: () => set({ editing: false, choosing: false }),
 }));
 
 /** The answers that pick the site and frequency list (SITE_FIELDS in pipeline/lookup.py). */

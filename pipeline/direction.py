@@ -94,6 +94,56 @@ def first_step(threat, rules):
     return None
 
 
+def _point(value):
+    """{"east_m", "north_m"} from a picture entry, or None."""
+    if not isinstance(value, dict):
+        return None
+    east, north = value.get("east_m"), value.get("north_m")
+    return {"east_m": east, "north_m": north} if isinstance(east, (int, float)) and isinstance(north, (int, float)) else None
+
+
+def _member(value):
+    """A squad member for the map: callsign, kit, and position and heading when the simulation gives them."""
+    value = value if isinstance(value, dict) else {}
+    member = {"callsign": value.get("callsign"), "kit": value.get("kit")}
+    place = _point(value)
+    if place:
+        member.update(place, heading_deg=value.get("heading_deg"))
+    return member
+
+
+SENSOR_STATUS = ("connected", "stale", "offline")
+
+
+def _sensor(row):
+    """One row of the "Sensors connected" list (direction-sim's `sensors`); every row is emulated."""
+    status = row.get("status")
+    return {
+        "callsign": row.get("callsign"),
+        "kit": row.get("kit"),
+        "kit_label": row.get("kit_label"),
+        "provides": row.get("provides"),
+        "you": bool(row.get("you")),
+        "status": status if status in SENSOR_STATUS else "offline",
+        "last_heard_s": row.get("last_heard_s"),
+        "drone_rssi_dbm": row.get("drone_rssi_dbm"),
+        "battery_pct": row.get("battery_pct"),
+        "emulated": True,
+    }
+
+
+def _bearings(threat):
+    """Each soldier's latest line of bearing to the drone (direction-sim's `bearings`)."""
+    found = []
+    for line in threat.get("bearings") or []:
+        start = _point((line or {}).get("from"))
+        if start and isinstance(line.get("bearing_deg"), (int, float)):
+            found.append(
+                {"callsign": line.get("callsign"), "from": start, "bearing_deg": line["bearing_deg"], "sigma_deg": line.get("sigma_deg")}
+            )
+    return found
+
+
 def summarize(picture, rules=None):
     """What GET /direction returns: per threat the fields the app shows, plus the rule-picked first step."""
     if picture is None:
@@ -110,6 +160,20 @@ def summarize(picture, rules=None):
             for action in threat.get("actions") or []
         ]
         entry["first_step"] = first_step(threat, rules)
+        # For the Direction tab's map: uncertainty ellipse (metres, 2 sigma; rot in radians, as
+        # drawn with north up), the pilot when decoded, the bearing lines, and who heard it.
+        ellipse = threat.get("ellipse")
+        entry["ellipse"] = (
+            {key: ellipse.get(key) for key in ("a", "b", "rot")} if isinstance(ellipse, dict) else None
+        )
+        pilot = threat.get("pilot")
+        entry["pilot"] = (
+            {**_point(pilot), "distance_text": pilot.get("distance_text"), "direction": pilot.get("direction")}
+            if isinstance(pilot, dict) and _point(pilot)
+            else None
+        )
+        entry["bearings"] = _bearings(threat)
+        entry["sources"] = [str(text) for text in threat.get("sources") or []]
         key = band_key(threat.get("band"))
         # The band as a frequency range, so the app can match it to a drone row.
         entry["band_hz"] = list(BANDS_HZ[key]) if key else None
@@ -119,8 +183,10 @@ def summarize(picture, rules=None):
         "available": True,
         "simulated": True,
         "source": SOURCE,
-        "you": {"callsign": you.get("callsign"), "kit": you.get("kit")},
+        "you": _member(you),
+        "squad": [_member(member) for member in picture.get("squad") or []],
         "threats": threats,
+        "sensors": [_sensor(row) for row in picture.get("sensors") or [] if isinstance(row, dict)],
     }
 
 

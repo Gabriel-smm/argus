@@ -7,6 +7,7 @@ import eagleIcon from "@/app/eagle_icon.png";
 import { LanguageMenu } from "@/components/language-menu";
 import { RoleMenu } from "@/components/role-menu";
 import { useLive } from "@/hooks/use-live";
+import { useProfile } from "@/hooks/use-profile";
 import { useView } from "@/hooks/use-view";
 import { useT, type MessageKey } from "@/lib/i18n";
 import { VIEWS, type View } from "@/lib/view-url";
@@ -15,10 +16,11 @@ import { cn } from "@/lib/utils";
 const LINKS: Record<View, MessageKey> = {
   overview: "nav.overview",
   rf: "nav.rf",
+  direction: "nav.direction",
   data: "nav.data",
 };
 
-/** The eagle and the wordmark; on the app it goes to the Overview. */
+/** The eagle and the wordmark; on the app it opens "Who's using Argus?" with every answer kept. */
 export const Logo: FC<{ onClick?: () => void }> = ({ onClick }) => {
   const { t } = useT();
   const mark = (
@@ -31,7 +33,7 @@ export const Logo: FC<{ onClick?: () => void }> = ({ onClick }) => {
     <button
       type="button"
       onClick={onClick}
-      aria-label={t("nav.home")}
+      aria-label={t("nav.roles")}
       className="focus-visible:ring-ring/50 flex shrink-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2"
     >
       {mark}
@@ -69,6 +71,7 @@ export const NavBar: FC = () => {
   const { t } = useT();
   const view = useView((s) => s.view);
   const setView = useView((s) => s.setView);
+  const chooseRole = useProfile((s) => s.chooseRole);
   const [menu, setMenu] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -111,7 +114,12 @@ export const NavBar: FC = () => {
   return (
     <header className="border-border bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
       <div ref={root} className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
-        <Logo onClick={() => go("overview")} />
+        <Logo
+          onClick={() => {
+            setMenu(false);
+            chooseRole();
+          }}
+        />
         <nav aria-label={t("nav.label")} className="ms-2 hidden items-center gap-1 md:flex">
           {VIEWS.map((id) => link(id, true))}
         </nav>

@@ -4,12 +4,12 @@ import { useEffect, useState, type FC } from "react";
 import { Loader2Icon, MessageSquareIcon, PlayIcon, SquareIcon } from "lucide-react";
 
 import { ReportActions } from "@/components/added-files";
+import { LiveThinking } from "@/components/live-thinking";
 import { OpenPacketLink, PacketView, usePacketView } from "@/components/packet";
 import { SiteReport } from "@/components/site-report";
 import { Button } from "@/components/ui/button";
 import { useChatPanel } from "@/hooks/use-chat-panel";
 import { useCurrentReport } from "@/hooks/use-current-report";
-import { useDirection } from "@/hooks/use-direction";
 import { useLive } from "@/hooks/use-live";
 import { useProfile } from "@/hooks/use-profile";
 import { useT } from "@/lib/i18n";
@@ -112,7 +112,6 @@ export const Overview: FC = () => {
   const closePacket = usePacketView((s) => s.close);
   const chatOpen = useChatPanel((s) => s.open);
   const current = useCurrentReport();
-  const direction = useDirection();
 
   let body;
   if (opened) {
@@ -124,15 +123,17 @@ export const Overview: FC = () => {
         report={current.report}
         actions={<ReportActions summary={liveSummary(current.report, device)} />}
         reviewable
-        direction={direction}
       />
     );
   } else if (listening) {
     body = (
-      <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
-        <Loader2Icon aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
-        {t("overview.waiting")}
-      </p>
+      <div className="flex flex-col gap-4">
+        <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
+          <Loader2Icon aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+          {t("overview.waiting")}
+        </p>
+        <LiveThinking />
+      </div>
     );
   } else {
     body = (

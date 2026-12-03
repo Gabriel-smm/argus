@@ -546,3 +546,51 @@ button.row[aria-expanded="true"] {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* "Your added data": one line per check. */
+.checkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.checkLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.checkLine svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.checkOk {
+  color: var(--ok);
+}
+
+.checkBad {
+  color: var(--bad);
+}
+
+/* "Which model and data?" */
+.setPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.setPicker select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel, transparent);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.2));
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 40px;
+}

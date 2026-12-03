@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from pipeline import direction, live_risk, live_session, reliability, review, risk, signal_classifier
+from pipeline import added_data, direction, live_risk, live_session, reliability, review, risk, signal_classifier
 from pipeline.live_context import build_live_context, build_live_summary
 from pipeline.live_session import LiveSession
 from pipeline.inputs import InputError
@@ -324,14 +324,28 @@ def direction_picture():
 
 
 @app.get("/model-health")
-def model_health():
-    """How reliable each classifier class is, which radios suit it (data/context/, from
-    scripts/build_reliability.py), and the known issues (data/context/known_issues.json).
-    Read-only; nothing here runs a model."""
-    found = reliability.load()
+def model_health(set: str = "current"):
+    """How reliable each classifier class is, which radios suit it, and the known issues.
+
+    `set=current` (default): Gabriel's signal classifier, the one the app uses
+    (scripts/build_classifier_reliability.py). `set=w5`: the earlier wave-5 models trained on
+    public datasets (scripts/build_reliability.py, the *_w5.json files). Read-only; nothing
+    here runs a model."""
+    if set not in ("current", "w5"):
+        return _error(400, "set must be current or w5.", "set")
+    found = reliability.load_w5() if set == "w5" else reliability.load()
     if found is None:
-        return _error(404, "No model reliability data. Run python scripts/build_reliability.py.")
-    return {**found, "known_issues": reliability.load_known_issues()}
+        return _error(404, "No model reliability data. Run python scripts/build_classifier_reliability.py.")
+    issues = reliability.KNOWN_ISSUES_W5_FILE if set == "w5" else reliability.KNOWN_ISSUES_FILE
+    return {**found, "set": set, "known_issues": reliability.load_known_issues(issues)}
+
+
+@app.get("/added-data")
+def added_data_list():
+    """The saved recordings Replay plays (ARGUS_REPLAY_DIR), with format, privacy, phone-band
+    and licence checks (pipeline/added_data.py). Read-only."""
+    folder = live_session.replay_dir()
+    return {"folder": folder.name, "recordings": added_data.replay_recordings(folder)}
 
 
 @app.get("/bands")
@@ -371,7 +385,8 @@ def review_card(request: ReviewRequest):
     try:
         location = _location(profile, _active["summary"].get("setup"))
         card = review.build_card(
-            facts, profile, request.profile.fields, location=location, direction=_direction()
+            # Live cards stay live: the direction simulation has its own tab (GET /direction).
+            facts, profile, request.profile.fields, location=location
         )
     except (OSError, ValueError, KeyError) as exc:
         return _error(500, f"The review playbook could not be read: {exc}")

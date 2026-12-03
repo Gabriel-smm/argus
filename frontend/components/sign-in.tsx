@@ -12,6 +12,8 @@ import { useT, type MessageKey } from "@/lib/i18n";
 import {
   filledFields,
   previewText,
+  roleChoices,
+  startingAnswers,
   type PreviewContact,
   type Profile,
   type ProfileFields,
@@ -31,6 +33,7 @@ const SECTION_KEYS: Record<string, MessageKey> = {
   who_to_call: "setup.section.who_to_call",
   your_ship: "setup.section.your_ship",
   where_you_are: "setup.section.where_you_are",
+  your_sensor: "setup.section.your_sensor",
 };
 
 const PREVIEW_DELAY_MS = 250;
@@ -118,7 +121,7 @@ const Setup: FC<{ profile: Profile; onChange: () => void }> = ({ profile, onChan
   const editing = useProfile((s) => s.editing);
   const choose = useProfile((s) => s.choose);
   const stopEditing = useProfile((s) => s.stopEditing);
-  const [answers, setAnswers] = useState<ProfileFields>(saved ?? {});
+  const [answers, setAnswers] = useState<ProfileFields>(() => startingAnswers(profile, saved));
   const preview = usePreview(profile.id, answers);
   const byId = new Map(profile.setup_fields.map((field) => [field.id, field]));
   const sections: SetupSection[] = profile.setup_sections ?? [
@@ -209,6 +212,8 @@ export const SignIn: FC = () => {
   const load = useProfile((s) => s.load);
   const editing = useProfile((s) => s.editing);
   const active = useProfile((s) => s.active);
+  const fields = useProfile((s) => s.fields);
+  const choose = useProfile((s) => s.choose);
   // Undefined: not chosen on this screen yet ("Edit setup" opens on the signed-in role).
   const [picked, setPicked] = useState<Profile | null | undefined>(undefined);
   const shown = picked === undefined ? (editing ? (profiles?.find((profile) => profile.id === active) ?? null) : null) : picked;
@@ -251,25 +256,50 @@ export const SignIn: FC = () => {
             )}
             {profiles && (
               <ul className="grid gap-4 sm:grid-cols-2">
-                {profiles.map((profile) => {
-                  const Icon = ICONS[profile.id] ?? ShieldIcon;
+                {roleChoices(profiles, { active, fields }).map(({ id, lastUsed, hasSaved }, index) => {
+                  const profile = profiles[index];
+                  const Icon = ICONS[id] ?? ShieldIcon;
+                  // A role with saved answers goes straight in; "Edit" opens its form.
+                  const enter = () => {
+                    if (!hasSaved) return setPicked(profile);
+                    useView.getState().setView(profile.lands_on ?? "overview");
+                    choose(id, fields[id]);
+                  };
                   return (
-                    <li key={profile.id}>
+                    <li key={id} className="relative">
                       <button
                         type="button"
-                        onClick={() => setPicked(profile)}
+                        onClick={enter}
+                        aria-current={lastUsed ? "true" : undefined}
                         className={cn(
                           "bg-muted/40 hover:bg-muted/70 hover:border-foreground/30 focus-visible:ring-ring/50 flex h-full min-h-44 w-full flex-col gap-3 rounded-2xl border p-6 text-start transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                          lastUsed && "border-sky-400/70 bg-sky-400/10",
                         )}
                       >
-                        <Icon aria-hidden className="text-muted-foreground size-8" strokeWidth={1.5} />
+                        <span className="flex items-center gap-2">
+                          <Icon aria-hidden className="text-muted-foreground size-8" strokeWidth={1.5} />
+                          {lastUsed && (
+                            <span className="rounded-full border border-sky-400/50 px-2 py-0.5 text-xs text-sky-200">{t("signin.lastUsed")}</span>
+                          )}
+                        </span>
                         <span className="text-xl font-medium tracking-tight" lang="en">
                           {profile.label}
                         </span>
                         <span className="text-muted-foreground text-sm" lang="en">
                           {profile.who}
                         </span>
+                        {hasSaved && <span className="text-muted-foreground mt-auto pe-14 text-xs">{t("signin.savedSetup")}</span>}
                       </button>
+                      {hasSaved && (
+                        <button
+                          type="button"
+                          onClick={() => setPicked(profile)}
+                          aria-label={t("signin.editSavedLabel", { role: profile.label })}
+                          className="absolute end-5 bottom-5 rounded px-1 text-sm text-sky-300 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-300/50"
+                        >
+                          {t("signin.editSaved")}
+                        </button>
+                      )}
                     </li>
                   );
                 })}

@@ -11,6 +11,8 @@ export type SetupField = {
   type?: "text" | "phone";
   /** One line saying what the answer changes. */
   hint?: string;
+  /** Filled in when nothing was saved (the antenna starts as "Omnidirectional"). */
+  default?: string;
 };
 
 /** A group of setup fields under one heading ("Who to call"). */
@@ -99,6 +101,27 @@ export type CardField =
   | "reasons";
 
 export const EMPTY_SAVED: SavedProfile = { active: null, fields: {} };
+
+/** A role's setup answers to start the form with: the saved ones over each field's default. */
+export function startingAnswers(profile: Pick<Profile, "setup_fields">, saved: ProfileFields | undefined): ProfileFields {
+  const defaults = Object.fromEntries(profile.setup_fields.flatMap((field) => (field.default ? [[field.id, field.default]] : [])));
+  return { ...defaults, ...saved };
+}
+
+/**
+ * The role cards on "Who's using Argus?": which one was used last (highlighted), and which
+ * have saved answers (choosing one of those goes straight in; "Edit" opens its form).
+ */
+export function roleChoices(
+  profiles: readonly Pick<Profile, "id">[],
+  saved: SavedProfile,
+): { id: string; lastUsed: boolean; hasSaved: boolean }[] {
+  return profiles.map((profile) => ({
+    id: profile.id,
+    lastUsed: saved.active === profile.id,
+    hasSaved: profile.id in saved.fields,
+  }));
+}
 
 /** Read what the sign-in page saved; anything unreadable counts as not signed in. */
 export function parseSaved(text: string | null): SavedProfile {

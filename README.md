@@ -92,7 +92,8 @@ python -m uvicorn pipeline.server:app --host 127.0.0.1 --port 8000
 | `POST /live/role` | Takes `{"profile", "setup", "emitters"}`: who is listening and the site's authorised-devices list. The live risk report is rebuilt with them (`/live/start` takes the same) |
 | `GET /direction` | Direction to each drone from the simulation in `direction-sim/`: band, protocol, compass direction and bearing, distance text and band, trend, uncertainty, how it was located, actions and the playbook's first step. `{"available": false}` when the simulation is not running. Simulated, not live data |
 | `GET /bands` | The bands to watch at this site, most urgent first, for the role and site answers (query parameters). From the band table only |
-| `GET /model-health` | How far to trust each classifier class, which radios suit it, and the known issues (`pipeline/reliability.py`). 404 when `data/context/model_reliability.json` is missing (built by `scripts/build_classifier_reliability.py`) |
+| `GET /model-health` | How far to trust each classifier class, which radios suit it, and the known issues (`pipeline/reliability.py`). `?set=w5` gives the earlier wave-5 models (the `*_w5.json` files). 404 when `data/context/model_reliability.json` is missing (built by `scripts/build_classifier_reliability.py`) |
+| `GET /added-data` | The saved recordings Replay plays (`ARGUS_REPLAY_DIR`): name, size, when saved, samples, and format, privacy, phone-band and licence checks (`pipeline/added_data.py`). Read only |
 | `POST /review` | Takes `{"signal_id", "profile": {"id", "fields"}, "polish"?}` and returns the review card for one flagged signal of the current result: urgency, steps, contacts and a report to copy, from `data/context/review_playbook.json`. Plain rules, no chat model; `polish` lets the chat model reword two sentences (see [PLAYBOOK.md](data/context/PLAYBOOK.md)) |
 
 `/live/start` and `/live/role` take the role's `profile` and `setup` (the sign-in answers `site_type` and `region`): a ship's site check also knows marine radio, AIS, distress beacons and ship satellite terminals, a critical-infrastructure site is judged as a power plant, and a region outside the US swaps in the overseas frequency list. `emitters` are lists of the site's known emitters, which the site check counts as normal (`pipeline/uploads.py`). A result's `site_report.risk` is the report ordered by risk (`pipeline/risk.py`).
@@ -133,9 +134,9 @@ python -m sim.field_demo          # serves /picture on http://localhost:8080
 
 The Argus service reads it at `GET /direction` (`pipeline/direction.py`; set `ARGUS_DIRECTION_URL` to point elsewhere) and returns `{"available": false}` when it is not running, so the app never depends on it. With it running:
 
-- **RF expert** shows a **Direction (simulation)** panel: a compass rose with you at the centre and each drone at its bearing and distance band, trend arrows, and how each was located, under a banner saying it is simulated squad gear.
-- **Overview** adds the direction and trend to matching drone rows ("NE · about 600 m · getting closer"), tagged *simulated*.
-- The drone review card's first step comes from the playbook's rules on distance band and trend (getting closer or close: take cover, report it, stay put; moving away: report it, keep Argus running; far and holding still: report it). Rules only, never the language model.
+- It shows on the **Direction (sim)** tab (`/?view=direction`), kept apart from the live pages: a top-down map in metres with you at the centre, the squad at their positions with their kit, range rings at 300 m and 1 km, each drone with its uncertainty ellipse, the pilot when decoded, each soldier's line of bearing, colour by distance band and a trend arrow; beside it each drone's direction, distance, trend, how it was located and its numbered actions. A banner says it is a simulation, not live data.
+- The Overview and RF expert pages show live data only: the simulation never reaches them or their review cards.
+- `GET /direction` also gives each threat's first step from the playbook's rules on distance band and trend (getting closer or close: take cover, report it, stay put; moving away: report it, keep Argus running; far and holding still: report it). Rules only, never the language model.
 
 ## Laya (archived)
 
