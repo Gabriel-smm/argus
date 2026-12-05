@@ -73,6 +73,7 @@ Argus started at SprintHack@ND (October 2026) and grew into a live radio monitor
 
 - **Software Requirements Specification** (`Argus Software Requirements Specification (SRS).pdf`).
 - **The judge**: a rule-based site judge with jamming and location checks, on the branch `AndrewWHans-judge-architecture`. Its power plant site bands are in `data/context/` (see [data/context/README.md](../data/context/README.md)).
+- **The judge on the live app** (`judge/`): blue, white or red per live signal after the site check, and live jamming in the site report. See [judge/README.md](../judge/README.md).
 - **Demo scenarios** (`data/scenes/`, see [data/scenes/README.md](../data/scenes/README.md)), played as scenes on the Scan page until the app became live-only (#19). Diana added them to the app.
 
 ## How this page was made

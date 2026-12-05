@@ -12,6 +12,7 @@ open while the same device keeps being heard.
 
 import time
 
+import judge
 from pipeline import lookup, review, risk
 from pipeline.context import build_site_report
 
@@ -88,7 +89,9 @@ def build(snapshot, clock, profile=None, setup=None, emitters=None):
         result = lookup.check(row, bands, site)
         checked.append({"id": row["id"], "lookup": result})
         facts[row["id"]] = review.signal_facts(row, result, bands, site)
-    report = build_site_report(checked)
+    # The judge (judge/): a verdict per signal and the live jamming alert as an assessment.
+    jamming = judge.annotate(facts, snapshot, bands) if judge.enabled() and facts else []
+    report = build_site_report(checked, jamming[0] if jamming else None)
     if report is not None:
         report["risk"] = risk.summarize(list(facts.values()), profile, setup, report["site"])
     return report, facts
