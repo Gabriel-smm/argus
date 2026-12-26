@@ -58,7 +58,7 @@ def test_a_flagged_jamming_assessment_is_possible_jamming():
     facts = review.jamming_facts(jamming, bands)
     assert review.review_id(facts) == "possible_jamming"
     built = card(facts)
-    assert "across 902-928 MHz ISM band (915 MHz)." in built["detected"]
+    assert "across 902-928 MHz ISM band (915 MHz), as" in built["detected"]
     assert {"id": "frequency", "label": "Frequency", "value": "902-928 MHz"} in built["characteristics"]
     assert {"id": "strength_vs_noise", "label": "Strength vs noise", "value": "noise up 18 dB"} in built["characteristics"]
 
@@ -128,7 +128,7 @@ def test_the_two_profiles_get_their_own_steps():
 def test_placeholders_are_filled_from_the_signal():
     built = card(facts_for(BARRAGE))
     assert built["detected"] == (
-        "Argus sees the background noise rising across Wi-Fi 2.4 GHz (2.442 GHz). That is what jamming looks like."
+        "Noise is rising across Wi-Fi 2.4 GHz (2.442 GHz), as jamming does."
     )
     low = card(facts_for({**MYSTERY, "signal_class": "lora", "class_confidence": 0.3}))
     assert "(30% sure)" in low["detected"]

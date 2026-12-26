@@ -28,6 +28,9 @@ const HEADINGS: Partial<Record<CardField, MessageKey>> = {
   reasons: "review.reasons",
 };
 
+/** On a jamming card these only repeat the title and the alert. The copied report keeps them. */
+const JAMMING_REPEATS = ["site_check", "judge"];
+
 type CardState = { status: "loading" } | { status: "failed"; message: string } | { status: "ready"; card: Card };
 
 async function requestCard(
@@ -256,11 +259,15 @@ const CardPart: FC<{ field: CardField; card: Card }> = ({ field, card }) => {
           <List items={card.do_now} numbered />
         </Section>
       ) : null;
-    case "characteristics":
-      return card.characteristics.length ? (
+    case "characteristics": {
+      const shown =
+        card.review_id === "possible_jamming"
+          ? card.characteristics.filter((item) => !JAMMING_REPEATS.includes(item.id))
+          : card.characteristics;
+      return shown.length ? (
         <Section heading={heading}>
           <ul className="flex flex-wrap gap-1.5">
-            {card.characteristics.map((item) => (
+            {shown.map((item) => (
               <li key={item.id} className="bg-muted rounded-full px-2.5 py-1 text-xs" lang="en">
                 <span className="text-muted-foreground">{item.label}: </span>
                 {item.value}
@@ -269,6 +276,7 @@ const CardPart: FC<{ field: CardField; card: Card }> = ({ field, card }) => {
           </ul>
         </Section>
       ) : null;
+    }
     case "contacts":
       return card.contacts.length ? (
         <Section heading={heading}>

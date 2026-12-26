@@ -38,15 +38,15 @@
         "wide signal (over 1 MHz) with no known source in a band you rely on"
       ],
       "detected": {
-        "military_site_survey": "Argus sees the background noise rising across {band_name} ({frequency}). That is what jamming looks like.",
-        "commercial_ship": "Argus sees the background noise rising across {band_name} ({frequency}). That is what jamming looks like."
+        "military_site_survey": "Noise is rising across {band_name} ({frequency}), as jamming does.",
+        "commercial_ship": "Noise is rising across {band_name} ({frequency}), as jamming does."
       },
       "do_now": {
         "military_site_survey": [
           "Tell your team leader now.",
-          "Check whether radios or GPS on site are degraded.",
-          "Keep recording: note the time it started and stopped.",
-          "Call your unit spectrum manager / S6 with the report below. They start a JSIR report if needed."
+          "Check your radios and GPS.",
+          "Keep recording. Note start and stop times.",
+          "Call S6 with the report below."
         ],
         "commercial_ship": [
           "Tell the officer of the watch now.",
@@ -56,8 +56,8 @@
         ]
       },
       "dont": [
-        "Do not transmit or try to counter the signal. Argus only listens.",
-        "Do not assume it is hostile: tests and faulty equipment cause this too."
+        "Do not transmit or try to counter it.",
+        "Do not assume it is hostile: it may be a test or a fault."
       ],
       "why_it_matters": "Jamming can cut GPS, radios and data links. Early reports help others nearby and find the source.",
       "characteristics": [
@@ -74,11 +74,11 @@
         "judge"
       ],
       "report_info": [
-        "Time (UTC) it started and how long it lasted",
-        "Your position (lat/long) or site name",
-        "What Argus measured: frequency, width, strength",
-        "Which of your systems were affected, if any",
-        "Screenshots of the Argus report"
+        "Start time (UTC) and duration",
+        "Your position or site name",
+        "Frequency, width and strength",
+        "Systems affected",
+        "Screenshots"
       ]
     },
     {
