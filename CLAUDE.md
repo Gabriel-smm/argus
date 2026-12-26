@@ -2,7 +2,7 @@
 
 Argus listens with a HackRF, names each signal with a LightGBM signal classifier, and lets a local chat model (via Ollama) answer plain-language questions about what was heard. The demo pipeline is **HackRF → signal classifier → LLM → frontend**. Everything runs on one machine; there is no cloud service. The hackathon version used a fine-tuned Laya model on lists of observations; that code is archived in the repo and not used by the app (do not wire it back in). Started at SprintHack@ND; built by Gabriel Marques, Diana Lara, Inez Odon, José Lima, Juan Maddela and Andrew Hans (who built what: [documentation/team.md](documentation/team.md)).
 
-[README.md](README.md) is the source of truth for setup, the HTTP API, configuration and limits. [documentation/document.md](documentation/document.md) is the hackathon write-up (a snapshot; do not extend it for new work).
+[README.md](README.md) is the source of truth for setup; [documentation/reference.md](documentation/reference.md) for the HTTP API, configuration and limits. [documentation/document.md](documentation/document.md) is the hackathon write-up (a snapshot; do not extend it for new work).
 
 **Current focus (since 2026-11-21):** the live demo on 2026-12-05: a HackRF listens to the room, the signal classifier (`models/signal-classifier/`) names each signal, and the app shows alerts, a risk report and a chat. Plan in [documentation/live-demo-plan.md](documentation/live-demo-plan.md). `mod-classifier/` (the earlier IQ classifier, waves 1 to 5) is not used live; its state is in [mod-classifier/STATUS.md](mod-classifier/STATUS.md).
 
