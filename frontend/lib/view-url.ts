@@ -4,7 +4,8 @@
  * /            Overview (the executive view)
  * /?view=rf    RF expert: Gabriel's live monitor
  * /?view=data  Reliability and data
- * ?fresh=1     start at sign-in with nothing saved (for a clean demo)
+ * /?page=signup the sign-up page (before signing up, / is the landing page)
+ * ?fresh=1     start at the landing page with nothing saved (for a clean demo)
  */
 
 export const VIEWS = ["overview", "rf", "data"] as const;
@@ -19,6 +20,7 @@ export function viewFromSearch(search: string): View {
 export function searchForView(view: View, search = ""): string {
   const params = new URLSearchParams(search);
   params.delete("fresh");
+  params.delete("page");
   if (view === "overview") params.delete("view");
   else params.set("view", view);
   const text = params.toString();
@@ -26,3 +28,5 @@ export function searchForView(view: View, search = ""): string {
 }
 
 export const wantsFresh = (search: string) => new URLSearchParams(search).get("fresh") === "1";
+
+export const wantsSignUp = (search: string) => new URLSearchParams(search).get("page") === "signup";

@@ -1,12 +1,11 @@
 /**
- * Types and plain helpers for the reliability assessment on the Reliability and data page
- * (components/backend-view.tsx). The data comes from GET /model-health:
+ * Types and plain helpers for the reliability assessment on the Reliability page
+ * (components/data-page.tsx). The data comes from GET /model-health:
  * data/context/model_reliability.json and radios.json (built by
  * scripts/build_classifier_reliability.py from Gabriel's classifier files) and
  * data/context/known_issues.json. Tested in backend-view.test.ts.
  */
 import type { RadioStatus, ReliabilityTier } from "./report-types";
-import type { Tone } from "./air-view";
 
 export type LabScore = {
   clean_windows: number;
@@ -82,10 +81,6 @@ export type ModelHealth = {
   known_issues: { source: string; issues: KnownIssue[] } | null;
 };
 
-export const TIER_TONE: Record<ReliabilityTier, Tone> = { well_tested: "ok", limited: "warn", not_tested: "idle" };
-export const RADIO_TONE: Record<RadioStatus, Tone> = { supported: "ok", partial: "warn", not_supported: "bad" };
-export const ISSUE_TONE: Record<IssueStatus, Tone> = { open: "warn", in_progress: "idle", fixed: "ok" };
-
 /** "98.4%", "100%"; a dash for a missing value. */
 export function percent(value: number | null | undefined): string {
   if (typeof value !== "number") return "–";
@@ -93,14 +88,52 @@ export function percent(value: number | null | undefined): string {
   return `${text.endsWith(".0") ? text.slice(0, -2) : text}%`;
 }
 
-/** "20 MS/s". */
-export const rate = (hz: number) => `${Number((hz / 1e6).toPrecision(4))} MS/s`;
+/** Results under this are marked on the charts. */
+export const WEAK_BELOW = 0.6;
 
-/** Every place result, worst first: where the model is least to be trusted comes first. */
-export function placeResults(classes: Record<string, ClassEntry>): PlaceResult[] {
-  return Object.values(classes)
-    .flatMap((entry) => entry.places)
-    .sort((a, b) => a.with_other_places - b.with_other_places || a.place.localeCompare(b.place));
+export type LabBar = { id: string; name: string; score: number; clean: number; samples: number };
+/** Per class, in the lab with noise added: weakest first. Classes without a test are left out. */
+export function labBars(classes: Record<string, ClassEntry>): LabBar[] {
+  return Object.entries(classes)
+    .flatMap(([id, { name, lab }]) =>
+      lab ? [{ id, name, score: lab.stress_accuracy, clean: lab.clean_accuracy, samples: lab.stress_windows }] : [],
+    )
+    .sort((a, b) => a.score - b.score || a.name.localeCompare(b.name));
+}
+
+export type PlaceGroup = { id: string; name: string; places: PlaceResult[] };
+/** Results at places the model never trained on, by class: the class with the weakest place first. */
+export function placeGroups(classes: Record<string, ClassEntry>): { tested: PlaceGroup[]; untested: { id: string; name: string }[] } {
+  const groups = Object.entries(classes).map(([id, entry]) => ({
+    id,
+    name: entry.name,
+    places: [...entry.places].sort((a, b) => a.with_other_places - b.with_other_places),
+  }));
+  return {
+    tested: groups
+      .filter((group) => group.places.length > 0)
+      .sort((a, b) => a.places[0].with_other_places - b.places[0].with_other_places),
+    untested: groups.filter((group) => group.places.length === 0).map(({ id, name }) => ({ id, name })),
+  };
+}
+
+export type MixUp = { id: string; name: string; takenFor: { id: string; name: string }; count: number; of: number; share: number };
+/** What each class is most often taken for, in the lab with noise added: most often first. */
+export function mixUps(classes: Record<string, ClassEntry>): MixUp[] {
+  return Object.entries(classes)
+    .flatMap(([id, { name, most_confused_with: other }]) =>
+      other && other.of > 0
+        ? [{
+            id,
+            name,
+            takenFor: { id: other.label, name: classes[other.label]?.name ?? other.label },
+            count: other.count,
+            of: other.of,
+            share: other.count / other.of,
+          }]
+        : [],
+    )
+    .sort((a, b) => b.share - a.share);
 }
 
 const csvCell = (value: string | number) => {

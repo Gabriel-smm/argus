@@ -3,6 +3,7 @@
  * Package for HQ show. Types and pure helpers, tested in risk.test.ts.
  */
 import { translate, translateKind, type Language, type MessageKey } from "./i18n";
+import { formatHz } from "./pipeline-trace";
 
 export const LEVELS = ["urgent", "soon", "log", "normal"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -65,9 +66,64 @@ export const LEVEL_LABEL: Record<Level, MessageKey> = {
 export const countOf = (risk: RiskSummary, level: Level) =>
   risk.levels.find((entry) => entry.level === level)?.count ?? 0;
 
-/** The levels shown at the top of the report: an empty one is hidden, except Normal here. */
-export const shownLevels = (risk: RiskSummary) =>
-  risk.levels.filter((entry) => entry.count > 0 || entry.level === "normal");
+/** The report's three cards: "none" (no action) joins the levels to log and normal here. */
+export const GROUPS = ["urgent", "soon", "none"] as const;
+export type Group = (typeof GROUPS)[number];
+
+export const groupCount = (risk: RiskSummary, group: Group) =>
+  group === "none" ? countOf(risk, "log") + countOf(risk, "normal") : countOf(risk, group);
+
+/** The card open at first: the most urgent one with a signal in it. */
+export const firstGroup = (risk: RiskSummary): Group => GROUPS.find((group) => groupCount(risk, group) > 0) ?? "none";
+
+/** One line of the report's table. */
+export type SignalRow = {
+  id: string;
+  name: string;
+  frequency: string;
+  distance: string | null;
+  /** How many alike signals the line stands for. */
+  count: number;
+  level: Level;
+  /** The explanation, shown once the line is opened. */
+  line: string;
+  /** The Act now or Check soon entry behind it. */
+  action?: RiskRow;
+};
+
+export const frequencyText = (item: { frequency_hz: number | null; range?: string | null }) =>
+  item.range ?? (item.frequency_hz ? formatHz(item.frequency_hz) : "");
+
+/** pipeline/risk.py puts the frequency in the title ("Possible jamming at 99.66 MHz"); it gets its own column. */
+export function splitTitle(title: string): { name: string; frequency: string } {
+  const match = /^(.+?) (?:at|across) (\d.*)$/.exec(title);
+  return match ? { name: match[1], frequency: match[2] } : { name: title, frequency: "" };
+}
+
+export function signalRows(risk: RiskSummary, group: Group, language: Language): SignalRow[] {
+  if (group !== "none") {
+    return risk.rows[group].map((row) => ({
+      id: row.card_signal,
+      ...splitTitle(row.title),
+      distance: row.distance ?? null,
+      count: row.signals.length,
+      level: row.level,
+      line: row.line,
+      action: row,
+    }));
+  }
+  const rows = (items: RiskItem[], level: Level) =>
+    items.map((item) => ({
+      id: item.id,
+      name: translateKind(item.kind, language),
+      frequency: frequencyText(item),
+      distance: item.distance ?? null,
+      count: 1,
+      level,
+      line: item.line,
+    }));
+  return [...rows(risk.log_group.signals, "log"), ...rows(risk.normal.signals, "normal")];
+}
 
 /** One scan log sentence in the chosen language. Kinds and levels are translated too. */
 export function logText(event: LogEvent, language: Language): string {

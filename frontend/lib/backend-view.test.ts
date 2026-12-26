@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { percent, placeResults, rate, reliabilityCsv, type ClassEntry, type ModelHealth } from "./backend-view";
+import { labBars, mixUps, percent, placeGroups, reliabilityCsv, type ClassEntry, type ModelHealth } from "./backend-view";
 
 const entry = (name: string, places: ClassEntry["places"], lab: ClassEntry["lab"] = null): ClassEntry => ({
   name,
@@ -38,13 +38,30 @@ test("percent drops a trailing .0 and marks a missing value", () => {
   assert.equal(percent(0.984), "98.4%");
   assert.equal(percent(1), "100%");
   assert.equal(percent(null), "–");
-  assert.equal(rate(20e6), "20 MS/s");
 });
 
-test("place results come worst first", () => {
+test("the lab chart leaves out classes with no lab test", () => {
+  assert.deepEqual(labBars(classes), [{ id: "bluetooth", name: "Bluetooth", score: 0.984, clean: 1, samples: 61 }]);
+});
+
+test("places are grouped by class, weakest first, and untested classes are listed apart", () => {
+  const { tested, untested } = placeGroups({ ...classes, wifi: entry("Wi-Fi", []) });
   assert.deepEqual(
-    placeResults(classes).map((item) => `${item.place} ${item.class}`),
-    ["bedroom cellular", "library cellular", "bedroom bluetooth"],
+    tested.map((group) => [group.id, ...group.places.map((item) => item.place)]),
+    [["cellular", "bedroom", "library"], ["bluetooth", "bedroom"]],
+  );
+  assert.deepEqual(untested, [{ id: "wifi", name: "Wi-Fi" }]);
+});
+
+test("mix-ups come as a share, most often first", () => {
+  const confused = (name: string, label: string, count: number, of: number) => ({
+    ...entry(name, []),
+    most_confused_with: { label, count, of },
+  });
+  const result = mixUps({ ...classes, wifi: confused("Wi-Fi", "psk", 4, 38), psk: confused("PSK", "qam", 23, 146) });
+  assert.deepEqual(
+    result.map((item) => [item.id, item.takenFor.name, item.count, item.of]),
+    [["psk", "qam", 23, 146], ["wifi", "PSK", 4, 38]],
   );
 });
 

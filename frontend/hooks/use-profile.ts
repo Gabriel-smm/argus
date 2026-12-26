@@ -5,6 +5,8 @@ import { create } from "zustand";
 import { EMPTY_SAVED, parseSaved, type Profile, type ProfileFields, type SavedProfile } from "@/lib/review";
 
 const STORAGE_KEY = "argus.profile";
+/** The one profile everyone uses (data/context/user_profiles.json): what is normal here, who to call. */
+export const SITE_PROFILE = "military_site_survey";
 /** Everything this app keeps in the browser starts with this ("/?fresh=1" clears it all). */
 const STORAGE_PREFIX = "argus.";
 
@@ -17,16 +19,16 @@ type ProfileState = SavedProfile & {
   /** Read the saved choice. With `fresh`, forget everything Argus saved in this browser first. */
   restore: (fresh?: boolean) => void;
   load: () => Promise<void>;
-  /** Sign in as a role with its setup answers. */
-  choose: (profile: string, fields: ProfileFields) => void;
-  /** Back to the sign-in page. The answers stay, so switching back is quick. */
-  switchRole: () => void;
-  /** Forget the role and every answer, and go back to the sign-in page. */
+  /** Open the app. Only the name is kept, in this browser, for the account menu. */
+  signUp: (name: string) => void;
+  /** Keep the setup answers and close the setup screen. */
+  saveSetup: (fields: ProfileFields) => void;
+  /** Forget the name and every answer, and go back to the landing page. */
   signOut: () => void;
-  /** The setup screen is open for the signed-in role ("Edit setup"). */
+  /** The setup screen is open ("Edit setup"). */
   editing: boolean;
   editSetup: () => void;
-  /** Close the setup screen without saving ("Skip for now" while editing). */
+  /** Close the setup screen without saving. */
   stopEditing: () => void;
 };
 
@@ -34,17 +36,18 @@ function save(state: SavedProfile) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Private windows and blocked storage: the sign-in lasts until the page reloads.
+    // Private windows and blocked storage: the sign-up lasts until the page reloads.
   }
 }
 
 /**
- * Who is using Argus. A demo sign-in: no account, nothing leaves this computer. The
+ * Who is using Argus. A demo sign-up: no real account, nothing leaves this computer. The
  * answers (region, phone numbers) are kept in this browser and sent only to the local
  * Argus service, to fill in review cards.
  */
 export const useProfile = create<ProfileState>((set, get) => ({
   ...EMPTY_SAVED,
+  name: undefined,
   restored: false,
   profiles: null,
   loadError: false,
@@ -61,7 +64,8 @@ export const useProfile = create<ProfileState>((set, get) => ({
     } catch {
       // Storage unavailable: start signed out.
     }
-    set({ ...saved, restored: true });
+    // Browsers that saved one of the older roles move to the one profile.
+    set({ ...saved, active: saved.active ? SITE_PROFILE : null, restored: true });
   },
 
   load: async () => {
@@ -76,20 +80,20 @@ export const useProfile = create<ProfileState>((set, get) => ({
     }
   },
 
-  choose: (profile, fields) => {
-    const next = { active: profile, fields: { ...get().fields, [profile]: fields } };
+  signUp: (name) => {
+    const next = { active: SITE_PROFILE, fields: get().fields, name };
     set({ ...next, editing: false });
     save(next);
   },
 
-  switchRole: () => {
-    const next = { active: null, fields: get().fields };
+  saveSetup: (fields) => {
+    const next = { active: SITE_PROFILE, fields: { ...get().fields, [SITE_PROFILE]: fields }, name: get().name };
     set({ ...next, editing: false });
     save(next);
   },
 
   signOut: () => {
-    set({ ...EMPTY_SAVED, editing: false });
+    set({ ...EMPTY_SAVED, name: undefined, editing: false });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {

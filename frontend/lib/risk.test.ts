@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { headline, logText, shownLevels, type RiskSummary } from "./risk";
+import { firstGroup, groupCount, headline, logText, signalRows, splitTitle, type RiskSummary } from "./risk";
 
 const risk = (urgent: number, soon: number, log: number, normal: number) =>
   ({
@@ -14,12 +14,41 @@ const risk = (urgent: number, soon: number, log: number, normal: number) =>
     ],
   }) as RiskSummary;
 
-test("empty levels are hidden, except Normal here", () => {
+test("three cards: to log and normal here need no action", () => {
+  assert.equal(groupCount(risk(2, 1, 3, 4), "urgent"), 2);
+  assert.equal(groupCount(risk(2, 1, 3, 4), "none"), 7);
+  assert.equal(firstGroup(risk(0, 1, 3, 4)), "soon");
+  assert.equal(firstGroup(risk(0, 0, 0, 0)), "none");
+});
+
+test("the frequency moves out of the title into its own column", () => {
+  assert.deepEqual(splitTitle("Possible jamming at 99.66 MHz"), { name: "Possible jamming", frequency: "99.66 MHz" });
+  assert.deepEqual(splitTitle("Possible drone links at 5.78 and 5.92 GHz"), {
+    name: "Possible drone links",
+    frequency: "5.78 and 5.92 GHz",
+  });
+  assert.deepEqual(splitTitle("Possible jamming across 2.4–2.48 GHz").frequency, "2.4–2.48 GHz");
+  assert.deepEqual(splitTitle("Not on the site's list"), { name: "Not on the site's list", frequency: "" });
+});
+
+test("table lines: actions keep their card, the rest are named by kind, to log first", () => {
+  const item = (id: string, kind: string) => ({ id, title: "Normal here", kind, frequency_hz: 98e6, range: null, line: "Fits." });
+  const full = {
+    ...risk(2, 0, 1, 1),
+    rows: {
+      urgent: [{ card_signal: "a", title: "Possible drone links at 5.78 and 5.92 GHz", signals: ["a", "b"], level: "urgent", line: "L" }],
+      soon: [],
+    },
+    log_group: { count: 1, signals: [item("c", "Mystery signals")] },
+    normal: { count: 1, kinds: [], signals: [item("d", "Radio stations")] },
+  } as unknown as RiskSummary;
+  const [action] = signalRows(full, "urgent", "en");
+  assert.equal(action.count, 2);
+  assert.equal(action.action?.card_signal, "a");
   assert.deepEqual(
-    shownLevels(risk(2, 0, 1, 0)).map((entry) => entry.level),
-    ["urgent", "log", "normal"],
+    signalRows(full, "none", "en").map((row) => [row.name, row.frequency, row.level]),
+    [["Mystery signals", "98 MHz", "log"], ["Radio stations", "98 MHz", "normal"]],
   );
-  assert.deepEqual(shownLevels(risk(0, 0, 0, 0)).map((entry) => entry.level), ["normal"]);
 });
 
 test("the headline names what needs doing first", () => {

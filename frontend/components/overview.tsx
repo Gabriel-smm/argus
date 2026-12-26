@@ -31,7 +31,7 @@ function useNow(active: boolean) {
 /** One line under the title: where, what area, how, for how long, and how many signals. */
 const HeaderLine: FC<{ report: SiteReportData | null }> = ({ report }) => {
   const { t } = useT();
-  const fields = useProfile((s) => (s.active ? (s.fields[s.active] ?? {}) : {}));
+  const fields = useProfile((s) => (s.active ? s.fields[s.active] : undefined)) ?? {};
   const listening = useLive((s) => s.snapshot.listening);
   const startedAt = useLive((s) => s.snapshot.started_at);
   const now = useNow(listening);
@@ -87,7 +87,7 @@ const LiveControls: FC = () => {
         </Button>
       </div>
       {message && (
-        <p role="alert" className="text-sm text-rose-400">
+        <p role="alert" className="text-sm text-error-text">
           {message}
         </p>
       )}
@@ -148,7 +148,7 @@ export const Overview: FC = () => {
   return (
     // With the chat open on a wide screen, the page makes room for it instead of hiding under it.
     <div className={cn(chatOpen && "lg:pr-[420px]")}>
-      <main className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
+      <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6">
         <div>
           <h1 className="text-2xl font-medium tracking-tight">{t("nav.overview")}</h1>
           <HeaderLine report={current?.report ?? null} />

@@ -5,6 +5,7 @@ import { FileUpIcon, PackageIcon, XIcon } from "lucide-react";
 import { create } from "zustand";
 
 import { SiteReport } from "@/components/site-report";
+import { Button } from "@/components/ui/button";
 import type { ReportSummary, SiteReport as SiteReportData } from "@/lib/report-types";
 import { translateBadge, useT } from "@/lib/i18n";
 import {
@@ -55,15 +56,10 @@ export const PacketExport: FC<{ summary: ReportSummary }> = ({ summary }) => {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <button
-        type="button"
-        onClick={() => void save()}
-        disabled={busy}
-        className="hover:bg-muted/70 focus-visible:ring-ring/50 flex items-center gap-2 rounded-full border px-4 py-1.5 font-medium transition-colors outline-none focus-visible:ring-2 disabled:opacity-60 motion-reduce:transition-none"
-      >
-        <PackageIcon aria-hidden className="size-4" />
+      <Button type="button" variant="outline" size="sm" onClick={() => void save()} disabled={busy}>
+        <PackageIcon aria-hidden />
         {busy ? t("packet.exporting") : t("packet.export")}
-      </button>
+      </Button>
       <p role="status" className="text-muted-foreground text-xs">
         {ready && (
           <>
@@ -74,7 +70,7 @@ export const PacketExport: FC<{ summary: ReportSummary }> = ({ summary }) => {
         )}
       </p>
       {failed && (
-        <p role="alert" className="text-xs text-rose-400">
+        <p role="alert" className="text-xs text-error-text">
           {t("packet.failed")}
         </p>
       )}
@@ -137,7 +133,7 @@ export const OpenPacketLink: FC = () => {
         }}
       />
       {problem && (
-        <p role="alert" className="basis-full text-sm text-rose-400">
+        <p role="alert" className="basis-full text-sm text-error-text">
           {problem === "changed" ? t("packet.changed") : t("packet.invalid")}
         </p>
       )}
@@ -158,9 +154,9 @@ export const PacketView: FC<{ packet: Packet; report: SiteReportData; onClose: (
     <div className="flex flex-col gap-4">
       <div
         role="status"
-        className="flex items-start gap-3 rounded-xl border border-sky-400/40 bg-sky-400/10 px-4 py-3 text-sm"
+        className="flex items-start gap-3 rounded-xl border bg-card px-4 py-3 text-sm"
       >
-        <PackageIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-sky-300" />
+        <PackageIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-link" />
         <div className="min-w-0 flex-1">
           <p>
             {t("packet.openedFrom", {
