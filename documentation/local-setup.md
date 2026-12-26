@@ -94,7 +94,7 @@ To start one process at a time, from `frontend/`: `npm run dev:frontend`, `npm r
 
 ## 5. Listen
 
-1. Choose a role. On the **RF expert** page, choose **Radio** with the HackRF plugged in (`hackrf_transfer` must be on `PATH`), or **Replay** to play saved recordings with no radio. Replay reads `ARGUS_REPLAY_DIR`, default `mod-classifier/captures/2026-12-02-room-night`.
+1. Sign up (a demo form: no account is created). On the **RF expert** page, choose **Radio** with the HackRF plugged in (`hackrf_transfer` must be on `PATH`), or **Replay** to play saved recordings with no radio. Replay reads `ARGUS_REPLAY_DIR`, default `mod-classifier/captures/2026-12-02-room-night`.
 2. Press **Listen** (on the Overview or the RF expert page). The frequency rows fill in within a few seconds, and the pass counter goes up. The Overview fills in with the report ordered by risk.
 3. Alerts appear at the top as soon as they are raised. **Show example alert** (or Shift+A) adds a made-up one, labelled as simulated, to show what an alert looks like.
 4. Ask the chat, for example "What signals are around us?" or "Is anything unusual?". It answers from what Argus has heard.
@@ -111,7 +111,7 @@ cd direction-sim
 ../.venv/bin/python -m sim.field_demo      # Windows: ..\.venv\Scripts\python -m sim.field_demo
 ```
 
-It serves `http://localhost:8080/picture` (it listens on every network interface, so Windows may ask to allow it through the firewall; private networks are enough). Open **RF expert** for the **Direction (simulation)** panel; drone rows on the **Overview** gain a direction and trend tagged *simulated*. Stop it with Ctrl+C: the app shows "not running" and keeps working. Everything it shows comes from emulated sensors with assumed performance, not from the radio. See [direction-sim/README.md](../direction-sim/README.md).
+It serves `http://localhost:8080/picture` (it listens on every network interface, so Windows may ask to allow it through the firewall; private networks are enough). Open a drone row on the **Overview** to see its direction and trend, tagged *simulated*. Stop it with Ctrl+C: the app keeps working without them. Everything it shows comes from emulated sensors with assumed performance, not from the radio. See [direction-sim/README.md](../direction-sim/README.md).
 
 ## 6. Without the dashboard
 
@@ -162,7 +162,7 @@ Signals are runs of bins at least 10 dB above the local noise floor; `--threshol
 
 **Listen says the service is not running.** The pipeline process is not up. From `frontend/`, `npm run dev` should show a `pipeline` line. By itself: `npm run dev:pipeline`, which runs `.venv/bin/python` from the repository root. If that binary is missing, repeat section 2.
 
-**"The roles could not be loaded. Is the Argus service running?"** The service on port 8000 is down, or is an old copy started before you pulled. Stop `npm run dev` and start it again.
+**"The setup questions could not be loaded. Is the Argus service running?"** The service on port 8000 is down, or is an old copy started before you pulled. Stop `npm run dev` and start it again.
 
 Tests do not touch a radio or call Ollama, so a green test run does not mean the stack is up. They check the live session, the site check, review cards and the HTTP service:
 

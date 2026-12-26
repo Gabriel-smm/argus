@@ -79,7 +79,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>, choose a role, choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
+Then open <http://localhost:3000>, sign up (a demo form, no real account), choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
 
 ## Read more
 

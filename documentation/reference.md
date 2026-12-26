@@ -21,11 +21,11 @@ Started at SprintHack@ND and built by Gabriel Marques, Diana Lara, Inez Odon, Jo
 
 ## What it does
 
-Sign in with a role (military site survey, commercial ship, RF expert) and, if you like, fill in the short setup. Then press **Listen**: Argus visits 12 everyday frequencies in turn with a HackRF (receive only), names each signal it finds, and keeps the labels over the last few passes.
+Sign up (a demo form: no account is created) and, if you like, fill in **Edit setup** in the account menu. Then press **Listen**: Argus visits 12 everyday frequencies in turn with a HackRF (receive only), names each signal it finds, and keeps the labels over the last few passes.
 
 - **Overview**: what needs doing, ordered by risk (act now, check soon, logged), with a review card per flagged signal: what to check, who to call, and a report to copy. **Package for HQ** saves the result as a file someone else can open.
 - **RF expert**: the receiver, a spectrum and waterfall per frequency, and the alerts: something on GPS or a restricted band, a wide signal that never stops in a shared band (possible jamming), or an unknown signal that keeps coming back. Each alert says why it stands out and what to check next, never "hostile".
-- **Reliability and data**: how far to trust each class the classifier names, and which radios suit it.
+- **Reliability**: how often each signal type is named correctly, what it is mixed up with, and the known problems, as charts.
 - **Chat**: answers questions such as "Is anything unusual?" from what was heard.
 
 **Replay** (on the RF expert page) plays saved recordings instead of the radio, the backup when no HackRF is plugged in. See [frontend/README.md](../frontend/README.md).
@@ -40,7 +40,7 @@ On the report, **Add data** takes a list of the site's known emitters (a name an
 
 | Process | Address | Job |
 |---|---|---|
-| Next.js app | `localhost:3000` | The page: sign-in, the Overview (risk-ordered report), live listening, alerts, the Reliability and data page and the chat. Forwards requests to the Argus service |
+| Next.js app | `localhost:3000` | The page: sign-up, the Overview (risk-ordered report), live listening, alerts, the Reliability page and the chat. Forwards requests to the Argus service |
 | LangGraph agent | `localhost:2024` | Builds each chat turn ([frontend/backend/agent.ts](../frontend/backend/agent.ts)) |
 | Argus service | `localhost:8000` | Listens with the HackRF, names each signal with the classifier, raises alerts and keeps the current result ([pipeline/server.py](../pipeline/server.py)) |
 | Ollama | `localhost:11434` | Runs the chat model |
@@ -73,7 +73,7 @@ python -m uvicorn pipeline.server:app --host 127.0.0.1 --port 8000
 | `GET /context` | The current result as the text the chat model answers from |
 | `DELETE /context` | Forgets the current result |
 | `GET /health` | Answers `{"status": "ok"}` |
-| `GET /profiles` | The roles on the sign-in page (military site survey, commercial ship) and their setup questions, from `data/context/user_profiles.json` |
+| `GET /profiles` | The roles (the app uses the military site survey) and their setup questions, from `data/context/user_profiles.json` |
 | `POST /contacts` | Takes `{"profile", "fields"}` and returns who that role's review cards will call, in order, for the setup screen's preview |
 | `POST /live/role` | Takes `{"profile", "setup", "emitters"}`: who is listening and the site's authorised-devices list. The live risk report is rebuilt with them (`/live/start` takes the same) |
 | `GET /direction` | Direction to each drone from the simulation in `direction-sim/`: band, protocol, compass direction and bearing, distance text and band, trend, uncertainty, how it was located, actions and the playbook's first step. `{"available": false}` when the simulation is not running. Simulated, not live data |
@@ -103,7 +103,7 @@ The Argus service and the chat agent must name the same chat model (the service 
 
 ## The signal classifier
 
-A LightGBM model in [models/signal-classifier/](../models/signal-classifier/) (6 MB, committed). It reads the IQ samples of each signal the HackRF finds and names one of 9 demo classes: `bluetooth`, `carrier`, `cellular`, `fm_broadcast`, `keyfob_ook`, `noise`, `psk`, `qam` or `wifi`, or `unknown` when it is not confident. It was trained on over-the-air lab recordings and retrained with recordings from a bedroom, a classroom and the library. How it is trained and scored, per class and on places it never trained on, is in [finetune/README.md](../finetune/README.md#signal-classifier-radiohound); the app's Reliability and data page shows the same numbers.
+A LightGBM model in [models/signal-classifier/](../models/signal-classifier/) (6 MB, committed). It reads the IQ samples of each signal the HackRF finds and names one of 9 demo classes: `bluetooth`, `carrier`, `cellular`, `fm_broadcast`, `keyfob_ook`, `noise`, `psk`, `qam` or `wifi`, or `unknown` when it is not confident. It was trained on over-the-air lab recordings and retrained with recordings from a bedroom, a classroom and the library. How it is trained and scored, per class and on places it never trained on, is in [finetune/README.md](../finetune/README.md#signal-classifier-radiohound); the app's Reliability page shows the same numbers.
 
 [mod-classifier/](../mod-classifier/) holds the research code behind it (other models trained on public lab recordings, a routing table) and the **Burst Router** ([mod-classifier/ui/](../mod-classifier/ui/README.md)), its own local page: upload an IQ recording and see each burst classified. State and open gaps: [mod-classifier/STATUS.md](../mod-classifier/STATUS.md).
 
@@ -119,8 +119,7 @@ python -m sim.field_demo          # serves /picture on http://localhost:8080
 
 The Argus service reads it at `GET /direction` (`pipeline/direction.py`; set `ARGUS_DIRECTION_URL` to point elsewhere) and returns `{"available": false}` when it is not running, so the app never depends on it. With it running:
 
-- **RF expert** shows a **Direction (simulation)** panel: a compass rose with you at the centre and each drone at its bearing and distance band, trend arrows, and how each was located, under a banner saying it is simulated squad gear.
-- **Overview** adds the direction and trend to matching drone rows ("NE · about 600 m · getting closer"), tagged *simulated*.
+- **Overview** shows the direction and trend when a matching drone row is opened ("NE · about 600 m · getting closer"), tagged *simulated*.
 - The drone review card's first step comes from the playbook's rules on distance band and trend (getting closer or close: take cover, report it, stay put; moving away: report it, keep Argus running; far and holding still: report it). Rules only, never the language model.
 
 ## Laya (archived)
@@ -151,7 +150,7 @@ python -m pytest tests
 | Path | What is there |
 |---|---|
 | [pipeline/](../pipeline/README.md) | Live listening, the signal classifier, the site check, review cards, chat context and the HTTP service |
-| [frontend/](../frontend/) | The app: Overview, live listening (RF expert), Reliability and data, chat, the LangGraph agent and the proxies |
+| [frontend/](../frontend/) | The app: Overview, live listening (RF expert), Reliability, chat, the LangGraph agent and the proxies |
 | [finetune/](../finetune/) | Data converters and training for the signal classifier (and the archived Laya scripts) |
 | [data/](../data/) | The site check files (`data/context/`), and the archived Laya knowledge and observation files |
 | [tests/](../tests/) | Tests for the pipeline and the HTTP service |

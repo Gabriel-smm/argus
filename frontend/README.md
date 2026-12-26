@@ -36,23 +36,25 @@ José Lima built the first version (chat app and agent). Diana Lara built the si
 
    Run them one by one with `npm run dev:frontend`, `npm run dev:backend` and `npm run dev:pipeline`.
 
-## Sign-in and roles
+## Landing page and sign-up
 
-The first screen (logo only) asks **Who's using Argus?**: a demo sign-in, no account, nothing leaves the computer. The roles come from `data/context/user_profiles.json` (`GET /profiles`), in this order: **Commercial ship** (the entry point the team chose), **Military site survey**, and **RF expert** for technical analysts. RF expert lands on the RF expert page; the others on the Overview.
+The first page (`components/landing.tsx`) says what Argus is, with one **Sign up** button. It opens `/?page=signup` (`components/sign-up.tsx`): name, email and password. It is a demo form: no account is created, the email and password are never stored or sent, and only the name is kept in this browser, for the account menu.
 
-**Set up for your team** is a short form (`components/sign-in.tsx`): the role as a chip with **Change**, the fields in sections ("Your ship", "Where you are", "Who to call"...), each marked "(optional)" with a one-line hint saying what it changes, phone fields with a format example, and a live preview of who the review cards will call ("Your cards will call: Officer of the watch → CSO → UKMTO", from `POST /contacts`; a blank phone shows "not set up yet"). **Save and start** keeps the answers; **Skip for now** goes on without them. Answers are saved in this browser (`hooks/use-profile.ts`) and sent only to the local service. Site type and region pick the site profile and frequency list (see [data/context/README.md](../data/context/README.md#what-the-sign-in-answers-change)); phone numbers never go with a live request.
+Everyone uses one profile, `military_site_survey` from `data/context/user_profiles.json` (`SITE_PROFILE` in `hooks/use-profile.ts`). The other profiles stay in the service, but the app no longer offers them.
 
-`/?fresh=1` starts at sign-in with nothing saved, for a clean demo.
+**Set up for your team** (`components/setup.tsx`) opens from **Edit setup** in the account menu: site type, region and two phone numbers, all optional, with a preview of who the review cards will call (`POST /contacts`). Answers are saved in this browser and sent only to the local service. Site type and region pick the site profile and frequency list (see [data/context/README.md](../data/context/README.md#what-the-sign-in-answers-change)); phone numbers never go with a live request.
+
+`/?fresh=1` starts at the landing page with nothing saved, for a clean demo.
 
 ## Navigation
 
-Every page but sign-in has a bar at the top (`components/nav-bar.tsx`): the eagle and **ARGUS** (back to the Overview), three links with the current one highlighted, then a live status (**Live · HackRF** while the radio receives, **Recording** while replaying, **No sensor** otherwise), the language menu (English, Español, Français) and the role chip (**Edit setup**, **Switch role**, **Sign out**). On a narrow screen the links fold into a menu button. The pages follow the URL:
+Every page after sign-up has a bar at the top (`components/nav-bar.tsx`): the eagle and **ARGUS** (back to the Overview), three links with the current one highlighted, then a live status (**Live · HackRF** while the radio receives, **Recording** while replaying, **No sensor** otherwise), the language menu (English, Español, Français) and the account menu (**Edit setup**, **Sign out**). On a narrow screen the links fold into a menu button. The pages follow the URL:
 
 | Page | URL | What |
 |---|---|---|
 | **Overview** | `/` | The executive view |
 | **RF expert** | `/?view=rf` | Gabriel's live monitor: "Live signals in detail, for technical users." |
-| **Reliability and data** | `/?view=data` | "Can you trust Argus here, and where did its data come from?" |
+| **Reliability** | `/?view=data` | How often Argus names a signal correctly, and where it struggles |
 
 The chat panel, live polling (`components/live-sync.tsx`) and the auto-explain are shared by every page (`components/app-shell.tsx`).
 
@@ -60,7 +62,9 @@ The chat panel, live polling (`components/live-sync.tsx`) and the auto-explain a
 
 `components/overview.tsx`. A line under the title says where (ship name or site), the sea area or region, the mode, how long Argus has been listening, and how many signals. **Listen live** starts the radio (or Replay, if picked on the RF expert page); **Chat** opens the chat.
 
-The report is ordered by risk (`components/site-report.tsx`, from `pipeline/risk.py`): a headline, then **Act now**, **Check soon**, **Log it** and **Normal here** with their counts (an empty level is hidden, except Normal here), over a colour bar of the same counts, and a compact frequency strip (dots only, labels on hover). It is fed live from `GET /live` (`pipeline/live_risk.py`) and updates as signals arrive. Before anything is heard, the page says to press Listen and offers to open a packet sent from the field. Each Act now and Check soon row (identical signals grouped, such as "Possible drone links at 5.78 and 5.92 GHz") has a plain line, the rough distance from signal strength when the radio measured one ("About 8 m"), and the first step of its card; **Next steps** opens the full review card in place (`components/review-card.tsx`, `POST /review`): what Argus detected, numbered steps, what it looks like, who to call with tap-to-call and email links, what to tell them with **Copy report**, and what not to do. Under the summary: "Direction: not yet. Rough distance only, from signal strength." Argus never implies a direction it does not have.
+The report (`components/site-report.tsx`, from `pipeline/risk.py`) is a headline, three cards and a table. The cards count the signals to **Act now**, to **Check soon** and with **No action** (to log, or normal here); a click on a card fills the table with its signals. The most urgent card that has signals is open at first. The report is fed live from `GET /live` (`pipeline/live_risk.py`) and updates as signals arrive.
+
+Each table line gives the name, the frequency and, when the radio measured one, a rough distance. Opening a line explains it: for Act now and Check soon, the review card (`components/review-card.tsx`, `POST /review`) with what Argus detected, numbered steps, who to call, **Copy report** and what not to do. Before anything is heard, the page says to press Listen and offers to open a packet sent from the field. A packet from before risk levels is browsed by type instead.
 
 **Authorised devices.** A list of known devices added with **Add data** is the ship's or site's authorised list. A Wi-Fi or Bluetooth device not on it is "Not on the ship's list" (or the site's): Check soon, Act now once it has stayed more than 10 minutes. Wi-Fi counts only when Gabriel's Wi-Fi frame detection confirms it, since the Wi-Fi rule can fire on noise. A network name or maker that matches Starlink or SpaceX adds "It looks like a Starlink router."
 
@@ -80,13 +84,11 @@ Gabriel's live monitor (`components/monitor/monitor.tsx`), for technical users:
 
 The alert rules live in `pipeline/live_alerts.py`. An alert never says "hostile": the classifier names a signal type and cannot judge intent.
 
-**Direction (simulation).** With Juan Maddela's simulation running (`python -m sim.field_demo` in `direction-sim/`), the RF expert page shows a **Direction (simulation)** panel (`components/direction-panel.tsx`, `GET /direction` every 2 s): a compass rose with you at the centre, each drone at its bearing and distance band, arrows toward you (getting closer) or outward (moving away), and how each was located, under the banner "Simulated squad gear: emulated sensors with assumed performance. Not live data." On the Overview, matching drone rows gain the direction and trend ("NE · about 600 m · getting closer"), tagged *simulated*, and the first step the playbook's rules pick. When the simulation is off, the panel says how to start it and nothing else changes.
+**Direction (simulation).** With Juan Maddela's simulation running (`python -m sim.field_demo` in `direction-sim/`), an opened drone line on the Overview shows the direction and trend ("NE · about 600 m · getting closer", `GET /direction`), tagged *simulated*, and the first step the playbook's rules pick. When it is off, nothing changes.
 
-**Find the device (ships).** A ship's card for a live device not on the list adds a guided walk: watch the live signal strength (Gabriel's `level_db`, `GET /live`) as you walk; stronger means closer. The card shows the level and how it changed since the walk started. It uses the radio, not the simulation.
+## Reliability
 
-## Reliability and data
-
-`components/data-page.tsx`. **Air View** reads the live report: the verdict, the counts, every signal with its band and frequency, what the normal signals are, and the bands to watch here for the signed-in role (`GET /bands`). Then the reliability assessment and data sources check for the classifier the demo uses, Gabriel's room-trained model (`components/backend-view.tsx`, `GET /model-health`): its lab scores clean and with noise and its confidence threshold; per signal type a reliability tier, lab scores with their test counts, results at places it never trained on, what it is most often taken for, and the radio; each place worst first; the radio (HackRF One at 20 MS/s; other radios untested); the data sources (lab recordings and room recordings, real, team-recorded; no cellular IQ is stored); the known gaps; and a short note on the previous model, Odon's wave-5 classifiers. **Download table (CSV)** and **Download full report (JSON)** save it. Every number comes from `scripts/build_classifier_reliability.py`, which reads Gabriel's `models/signal-classifier/meta.json` and the result tables in `finetune/README.md`.
+`components/data-page.tsx`, from `GET /model-health`, for the classifier the app uses. Three figures (correct in the lab, correct with noise added, and the confidence needed to give a name), then three bar charts: results at places the model never trained on, results per signal type in the lab with noise added, and the most common mix-ups. Results under 60% are amber; hover or focus a bar for its sample count. The known problems follow, each opening on its detail and fix. **Download table (CSV)** and **Download full report (JSON)** hold the rest: the data sources, the radio and the previous model. Every number comes from `scripts/build_classifier_reliability.py`, which reads `models/signal-classifier/meta.json` and the result tables in `finetune/README.md`.
 
 ## Chat
 
@@ -96,7 +98,7 @@ A panel on the right (`components/chat-panel.tsx`); listening keeps running unde
 
 ```
 app/page.tsx                    the app shell
-components/app-shell.tsx        sign-in, navigation bar, the three pages, shared chat and polling
+components/app-shell.tsx        landing, sign-up, navigation bar, the three pages, shared chat and polling
 components/nav-bar.tsx          logo, page links, live status, language and role
 components/overview.tsx         the executive view
 components/monitor/             Gabriel's live monitor (RF expert page):
@@ -108,16 +110,16 @@ components/monitor/             Gabriel's live monitor (RF expert page):
   waterfall.tsx                   the spectrum over time, sharing the panorama's axis
   device-card.tsx                 the HackRF in use (serial, firmware, rate, gain)
   auto-explain.tsx                the chat speaks up after the first round and on critical alerts
-components/direction-panel.tsx  direction to each drone, from Juan Maddela's simulation
 components/stop-list.tsx        one row per stop: its spectrum and steadiest label; click to zoom
-components/data-page.tsx        Reliability and data: Air View, then backend-view.tsx
-components/sign-in.tsx          Who's using Argus? and Set up for your team
-components/role-menu.tsx        the role chip: Edit setup, Switch role, Sign out
+components/data-page.tsx        Reliability: figures, bar charts and known problems
+components/landing.tsx          the first page, and the frame of the pages without the bar
+components/sign-up.tsx          the demo sign-up form
+components/setup.tsx            Set up for your team
+components/account-menu.tsx     the account menu: Edit setup, Sign out
 components/language-menu.tsx    the globe button: English, Spanish, French
 components/location-line.tsx    the site's location, with a warning when a signal sits on GPS
-components/site-report.tsx      the risk-ordered report, rows with Next steps, scan strip, browse by type
+components/site-report.tsx      the report: three priority cards and the signal table
 components/review-card.tsx      one review card: steps, contacts, Copy report
-components/frequency-strip.tsx  the slim 100 MHz to 6 GHz strip
 components/added-files.tsx      Add data (known-devices lists), the shared file list
 components/packet.tsx           Package for HQ, Open a packet
 components/live-sync.tsx        polls GET /live on every page; tells the service who is listening
@@ -127,13 +129,12 @@ app/api/[..._path]/route.ts     proxy to the agent (see Deployment security)
 hooks/use-live.ts               the live snapshot, hold, history, zoom, alerts
 hooks/use-added-files.ts        the known-devices lists added in the app
 hooks/use-current-report.ts     the report the pages show: the live one
-hooks/use-profile.ts            the signed-in role and its answers
+hooks/use-profile.ts            the sign-up name and the setup answers
 hooks/use-view.ts               which page, from the URL
 hooks/use-chat-panel.ts         chat panel closed, open or expanded, and the unread dot
 hooks/use-direction.ts          polls GET /direction
 hooks/use-element-size.ts       an element's size, for the charts
 lib/view-url.ts                 page <-> URL, ?fresh=1 (tested)
-lib/frequency-strip.ts          strip positions and ticks (tested)
 lib/risk.ts                     risk levels, headline, log sentences (tested)
 lib/added-files.ts              what an added file is (tested)
 lib/report-types.ts             the report and summary shapes the service sends
@@ -145,7 +146,6 @@ lib/example-alert.ts            a made-up alert for the demo, never sent to the 
 lib/direction.ts                direction types and helpers (tested)
 lib/review.ts                   roles and review card types (tested)
 lib/pipeline-trace.ts           the seven-stage trace and its timeline (tested)
-lib/air-view.ts                 Air View helpers (tested)
 lib/level-style.ts              a risk level's colour, likely name and frequency
 lib/request-context.ts          the proxy's same-site check
 lib/i18n.ts                     English, Spanish and French
