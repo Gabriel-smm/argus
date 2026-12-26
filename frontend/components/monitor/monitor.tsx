@@ -3,7 +3,6 @@
 import { ArrowLeftIcon, ChevronRightIcon, Loader2Icon, MessageSquareIcon, PlayIcon, RotateCcwIcon, SquareIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { DirectionPanel } from "@/components/direction-panel";
 import { AlertCards, ExampleAlertShortcut, ExampleAlertToggle } from "@/components/monitor/alerts";
 import { AroundYou } from "@/components/monitor/around-you";
 import { DeviceCard } from "@/components/monitor/device-card";
@@ -238,8 +237,6 @@ function Body() {
         <StatusHero />
         <AlertCards />
         <AroundYou />
-        {/* Juan Maddela's simulated squad direction finding, clearly marked as not live data. */}
-        <DirectionPanel />
         <SpectrumPanel />
         <TechnicalDetails />
       </main>

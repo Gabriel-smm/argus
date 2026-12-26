@@ -4,25 +4,20 @@ import { useEffect, useRef, useState, type FC } from "react";
 import { ChevronDownIcon, UserRoundIcon } from "lucide-react";
 
 import { useProfile } from "@/hooks/use-profile";
+import { useView } from "@/hooks/use-view";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** The signed-in role as a chip at the top right, with Edit setup, Switch role and Sign out. */
-export const RoleMenu: FC = () => {
+/** The account chip at the top right, with Edit setup and Sign out. */
+export const AccountMenu: FC = () => {
   const { t } = useT();
   const active = useProfile((s) => s.active);
-  const profiles = useProfile((s) => s.profiles);
-  const load = useProfile((s) => s.load);
-  const switchRole = useProfile((s) => s.switchRole);
+  const name = useProfile((s) => s.name);
   const editSetup = useProfile((s) => s.editSetup);
   const signOut = useProfile((s) => s.signOut);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const label = profiles?.find((profile) => profile.id === active)?.label ?? active ?? "";
-
-  useEffect(() => {
-    if (!profiles) void load();
-  }, [profiles, load]);
+  const label = name || t("account.default");
 
   useEffect(() => {
     if (!open) return;
@@ -49,12 +44,12 @@ export const RoleMenu: FC = () => {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t("role.menu", { role: label })}
+        aria-label={t("account.menu", { name: label })}
         onClick={() => setOpen((value) => !value)}
         className="bg-muted/60 hover:bg-muted flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors motion-reduce:transition-none"
       >
         <UserRoundIcon aria-hidden className="text-muted-foreground size-3.5" />
-        <span lang="en" className="max-w-[12rem] truncate">
+        <span className="max-w-[12rem] truncate">
           {label}
         </span>
         <ChevronDownIcon aria-hidden className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
@@ -64,8 +59,13 @@ export const RoleMenu: FC = () => {
           {(
             [
               ["role.edit", editSetup],
-              ["role.switch", switchRole],
-              ["role.signOut", signOut],
+              [
+                "role.signOut",
+                () => {
+                  signOut();
+                  useView.getState().openLanding();
+                },
+              ],
             ] as const
           ).map(([label, action]) => (
             <button

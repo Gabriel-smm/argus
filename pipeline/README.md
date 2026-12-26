@@ -1,6 +1,6 @@
 # pipeline
 
-The Argus service behind the app (`server.py`, port 8000) and its command-line tools. This page maps the modules; the HTTP API is in the [root README](../README.md#the-argus-service), setup in [local-setup.md](../documentation/local-setup.md). Owners are the people who built each module; see [team.md](../documentation/team.md).
+The Argus service behind the app (`server.py`, port 8000) and its command-line tools. This page maps the modules; the HTTP API is in the [reference](../documentation/reference.md#the-argus-service), setup in [local-setup.md](../documentation/local-setup.md). Owners are the people who built each module; see [team.md](../documentation/team.md).
 
 Tests are in `tests/test_<module>.py` (run `.venv/bin/python -m pytest tests` from the repository root). They do not touch a radio or call Ollama.
 

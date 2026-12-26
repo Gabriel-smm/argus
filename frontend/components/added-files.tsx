@@ -52,7 +52,7 @@ const FilePicker: FC = () => {
         onDrop={onDrop}
         className={cn(
           "flex flex-wrap items-center gap-3 rounded-xl border border-dashed px-4 py-4 text-sm transition-colors motion-reduce:transition-none",
-          over ? "border-emerald-500/70 bg-emerald-500/10" : "border-foreground/20",
+          over ? "border-status-live bg-status-live/10" : "border-foreground/20",
         )}
       >
         <Button type="button" variant="outline" size="sm" onClick={() => input.current?.click()}>
@@ -85,7 +85,7 @@ const FilePicker: FC = () => {
                   <LoaderIcon aria-hidden className="text-muted-foreground size-4 shrink-0 animate-spin motion-reduce:animate-none" />
                 )}
                 <span className="min-w-0 truncate">{file.name}</span>
-                <span className={cn("ms-auto shrink-0 text-xs", ok ? "text-muted-foreground" : "text-rose-400")}>{text}</span>
+                <span className={cn("ms-auto shrink-0 text-xs", ok ? "text-muted-foreground" : "text-error-text")}>{text}</span>
                 <button
                   type="button"
                   onClick={() => removeFile(file.id)}

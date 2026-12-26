@@ -22,6 +22,14 @@ test("parseSaved reads a saved sign-in", () => {
   assert.deepEqual(saved, { active: "commercial_ship", fields: { commercial_ship: { region: "Baltic", flag: "USA" } } });
 });
 
+test("parseSaved keeps the sign-up name, and nothing else it does not know", () => {
+  assert.deepEqual(parseSaved(JSON.stringify({ active: "x", fields: {}, name: "Ana", password: "p" })), {
+    active: "x",
+    fields: {},
+    name: "Ana",
+  });
+});
+
 test("parseSaved treats anything unreadable as signed out", () => {
   assert.deepEqual(parseSaved(null), EMPTY_SAVED);
   assert.deepEqual(parseSaved("{not json"), EMPTY_SAVED);

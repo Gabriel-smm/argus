@@ -47,28 +47,6 @@ export function rowText(threat: DirectionThreat): string {
     .join(" · ");
 }
 
-/** How far from the centre of the compass rose each distance band sits (1 = the edge). */
-export const RING: Record<DirectionThreat["distance_band"], number | null> = {
-  near: 0.3,
-  medium: 0.62,
-  far: 0.9,
-  unknown: null,
-};
-
-/** A point on the rose for a bearing (degrees from north, clockwise) and a radius, north up. */
-export function compassPoint(bearingDeg: number, radius: number): { x: number; y: number } {
-  const rad = (bearingDeg * Math.PI) / 180;
-  return { x: Math.sin(rad) * radius, y: -Math.cos(rad) * radius };
-}
-
-/** The arrow for a trend: toward you, away from you, or none. */
-export const TREND_ARROW: Record<DirectionThreat["trend"], string> = {
-  closer: "↘",
-  away: "↗",
-  steady: "·",
-  unknown: "?",
-};
-
 /**
  * The guided walk's reading: how the live level changed since the walk started. Stronger
  * means closer; within ±2 dB is noise (people and walls change the level easily).

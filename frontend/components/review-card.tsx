@@ -12,9 +12,9 @@ import { filledFields, hostOf, telHref, type CardField, type Contact, type Revie
 import { cn } from "@/lib/utils";
 
 const URGENCY_STYLE: Record<Urgency, { chip: string; edge: string }> = {
-  urgent: { chip: "bg-rose-500/15 text-rose-300", edge: "border-l-rose-500" },
-  soon: { chip: "bg-amber-400/15 text-amber-200", edge: "border-l-amber-400" },
-  log: { chip: "bg-sky-400/15 text-sky-200", edge: "border-l-sky-400" },
+  urgent: { chip: "bg-destructive/20 text-error-text", edge: "border-l-destructive" },
+  soon: { chip: "bg-mark-json/20 text-chart-3", edge: "border-l-mark-json" },
+  log: { chip: "bg-muted text-muted-foreground", edge: "border-l-muted-foreground" },
 };
 
 const HEADINGS: Partial<Record<CardField, MessageKey>> = {
@@ -27,6 +27,9 @@ const HEADINGS: Partial<Record<CardField, MessageKey>> = {
   why_it_matters: "review.why",
   reasons: "review.reasons",
 };
+
+/** On a jamming card these only repeat the title and the alert. The copied report keeps them. */
+const JAMMING_REPEATS = ["site_check", "judge"];
 
 type CardState = { status: "loading" } | { status: "failed"; message: string } | { status: "ready"; card: Card };
 
@@ -100,7 +103,7 @@ const ContactRow: FC<{ contact: Contact }> = ({ contact }) => {
       </p>
       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
         {contact.status === "not_set_up" && (
-          <span className="text-amber-300">
+          <span className="text-chart-3">
             <PhoneIcon aria-hidden className="me-1 inline size-3.5" />
             {t("review.notSetUp")}
           </span>
@@ -109,7 +112,7 @@ const ContactRow: FC<{ contact: Contact }> = ({ contact }) => {
         {phones.map((phone) => {
           const href = telHref(phone);
           return href ? (
-            <a key={phone} href={href} className="text-sky-300 underline-offset-2 hover:underline">
+            <a key={phone} href={href} className="text-link underline-offset-2 hover:underline">
               <PhoneIcon aria-hidden className="me-1 inline size-3.5" />
               {phone}
             </a>
@@ -118,13 +121,13 @@ const ContactRow: FC<{ contact: Contact }> = ({ contact }) => {
           );
         })}
         {contact.email && (
-          <a href={`mailto:${contact.email}`} className="text-sky-300 underline-offset-2 hover:underline">
+          <a href={`mailto:${contact.email}`} className="text-link underline-offset-2 hover:underline">
             <MailIcon aria-hidden className="me-1 inline size-3.5" />
             {contact.email}
           </a>
         )}
         {contact.web && (
-          <a href={contact.web} target="_blank" rel="noreferrer" className="text-sky-300 underline-offset-2 hover:underline">
+          <a href={contact.web} target="_blank" rel="noreferrer" className="text-link underline-offset-2 hover:underline">
             {hostOf(contact.web)}
           </a>
         )}
@@ -135,7 +138,7 @@ const ContactRow: FC<{ contact: Contact }> = ({ contact }) => {
         </p>
       )}
       {contact.note && (
-        <p className="mt-1 text-xs text-amber-200" lang="en">
+        <p className="mt-1 text-xs text-chart-3" lang="en">
           {contact.note}
         </p>
       )}
@@ -194,14 +197,14 @@ const GuidedWalk: FC<{ walk: NonNullable<Card["walk"]> }> = ({ walk }) => {
   // A rough meter: -100 dB (far) to -30 dB (very close).
   const fill = level === null ? 0 : Math.min(100, Math.max(0, ((level + 100) / 70) * 100));
   return (
-    <section className="flex flex-col gap-2 rounded-lg border border-sky-400/30 bg-sky-400/5 p-3">
-      <h4 className="text-xs font-medium tracking-wide text-sky-200 uppercase" lang="en">
+    <section className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3">
+      <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase" lang="en">
         {walk.title}
       </h4>
       <List items={walk.steps} numbered />
       <div aria-live="polite" className="flex flex-col gap-1">
         <div className="bg-muted h-2 overflow-hidden rounded-full" aria-hidden>
-          <div className="h-full rounded-full bg-sky-400 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${fill}%` }} />
+          <div className="h-full rounded-full bg-selection transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${fill}%` }} />
         </div>
         <p className="text-xs">
           {level === null ? (
@@ -210,7 +213,7 @@ const GuidedWalk: FC<{ walk: NonNullable<Card["walk"]> }> = ({ walk }) => {
             <>
               <span className="tabular-nums">{t("walk.level", { db: level.toFixed(1) })}</span>
               {" · "}
-              <span className={reading!.verdict === "closer" ? "text-emerald-300" : reading!.verdict === "farther" ? "text-amber-200" : "text-muted-foreground"}>
+              <span className={reading!.verdict === "closer" ? "text-status-live" : reading!.verdict === "farther" ? "text-chart-3" : "text-muted-foreground"}>
                 {t(`walk.${reading!.verdict}`, { change: `${reading!.change > 0 ? "+" : ""}${reading!.change}` })}
               </span>
             </>
@@ -256,11 +259,15 @@ const CardPart: FC<{ field: CardField; card: Card }> = ({ field, card }) => {
           <List items={card.do_now} numbered />
         </Section>
       ) : null;
-    case "characteristics":
-      return card.characteristics.length ? (
+    case "characteristics": {
+      const shown =
+        card.review_id === "possible_jamming"
+          ? card.characteristics.filter((item) => !JAMMING_REPEATS.includes(item.id))
+          : card.characteristics;
+      return shown.length ? (
         <Section heading={heading}>
           <ul className="flex flex-wrap gap-1.5">
-            {card.characteristics.map((item) => (
+            {shown.map((item) => (
               <li key={item.id} className="bg-muted rounded-full px-2.5 py-1 text-xs" lang="en">
                 <span className="text-muted-foreground">{item.label}: </span>
                 {item.value}
@@ -269,6 +276,7 @@ const CardPart: FC<{ field: CardField; card: Card }> = ({ field, card }) => {
           </ul>
         </Section>
       ) : null;
+    }
     case "contacts":
       return card.contacts.length ? (
         <Section heading={heading}>
@@ -334,7 +342,7 @@ export const ReviewCard: FC<{ signalId: string; id?: string; fields?: readonly C
   }
   if (state.status === "failed") {
     return (
-      <p id={id} role="alert" className="py-2 text-xs text-rose-400">
+      <p id={id} role="alert" className="py-2 text-xs text-error-text">
         {t("review.failed")} <span lang="en">{state.message}</span>
       </p>
     );

@@ -302,7 +302,7 @@
       "short": "S6",
       "phone": null,
       "configurable": true,
-      "for": "First call for interference on a military site survey. Interference is resolved at the lowest level first and reported up the chain of command under the Joint Spectrum Interference Resolution (JSIR) program (CJCSM 3320.02E).",
+      "for": "First call for interference. Starts a JSIR report if needed.",
       "source": "https://www.jcs.mil/Portals/36/Documents/Library/Manuals/CJCSM%203320.02E.pdf",
       "verified": "2026-12-01"
     },

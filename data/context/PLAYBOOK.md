@@ -35,7 +35,7 @@ What each setup answer changes is listed under the field at sign-in (`hint` in `
 | NATO Shipping Centre (NSC) | +44 1923 956574 | info@shipping.nato.int; https://shipping.nato.int/nsc/page10303037.aspx | Electronic interference and suspicious activity, especially in the Mediterranean, Black Sea and Baltic. Accepts reports from anywhere. |
 | Officer of the watch / Master | on board |  | Always first on board. |
 | Company Security Officer (CSO) | set at login |  | Company reporting after the bridge is informed. |
-| Unit spectrum manager / S6 | set at login |  | First call for interference on a military site survey. Interference is resolved at the lowest level first and reported up the chain of command under the Joint Spectrum Interference Resolution (JSIR) program (CJCSM 3320.02E). |
+| Unit spectrum manager / S6 | set at login |  | First call for interference. Starts a JSIR report if needed. |
 | Survey team leader / commander | set at login |  | Always first on a military survey. |
 
 Region routing for ships: US waters → US Coast Guard Navigation Center (NAVCEN); Red Sea / Gulf of Aden / Gulf of Oman / Persian Gulf → UK Maritime Trade Operations (UKMTO), NATO Shipping Centre (NSC); Mediterranean → NATO Shipping Centre (NSC); Black Sea → NATO Shipping Centre (NSC); Baltic → NATO Shipping Centre (NSC); Other → NATO Shipping Centre (NSC), US Coast Guard Navigation Center (NAVCEN). US-flag ships also report GPS problems to NAVCEN.
@@ -48,23 +48,23 @@ Triggered by: judge: noise-floor rise; wide signal (over 1 MHz) with no known so
 
 **Military site survey**
 
-- *Detected:* Argus sees the background noise rising across {band_name} ({frequency}). That is what jamming looks like.
+- *Detected:* Noise is rising across {band_name} ({frequency}), as jamming does.
 - *Do this now:*
     1. Tell your team leader now.
-    2. Check whether radios or GPS on site are degraded.
-    3. Keep recording: note the time it started and stopped.
-    4. Call your unit spectrum manager / S6 with the report below. They start a JSIR report if needed.
+    2. Check your radios and GPS.
+    3. Keep recording. Note start and stop times.
+    4. Call S6 with the report below.
 
 **Commercial ship**
 
-- *Detected:* Argus sees the background noise rising across {band_name} ({frequency}). That is what jamming looks like.
+- *Detected:* Noise is rising across {band_name} ({frequency}), as jamming does.
 - *Do this now:*
     1. Tell the officer of the watch now.
     2. Check GPS, AIS and radio for loss or errors.
     3. Cross-check position with radar, visual bearings and dead reckoning.
     4. Log the time, position and duration, then report (contacts below).
 
-*Don't:* Do not transmit or try to counter the signal. Argus only listens. Do not assume it is hostile: tests and faulty equipment cause this too.
+*Don't:* Do not transmit or try to counter it. Do not assume it is hostile: it may be a test or a fault.
 
 *Why it matters:* Jamming can cut GPS, radios and data links. Early reports help others nearby and find the source.
 

@@ -5,7 +5,7 @@ import { MenuIcon, XIcon } from "lucide-react";
 
 import eagleIcon from "@/app/eagle_icon.png";
 import { LanguageMenu } from "@/components/language-menu";
-import { RoleMenu } from "@/components/role-menu";
+import { AccountMenu } from "@/components/account-menu";
 import { useLive } from "@/hooks/use-live";
 import { useView } from "@/hooks/use-view";
 import { useT, type MessageKey } from "@/lib/i18n";
@@ -64,7 +64,7 @@ const LiveStatus: FC = () => {
   );
 };
 
-/** The bar at the top of every page except sign-in. */
+/** The bar at the top of every page once signed up. */
 export const NavBar: FC = () => {
   const { t } = useT();
   const view = useView((s) => s.view);
@@ -118,7 +118,7 @@ export const NavBar: FC = () => {
         <div className="ms-auto flex items-center gap-2">
           <LiveStatus />
           <LanguageMenu />
-          <RoleMenu />
+          <AccountMenu />
           <button
             type="button"
             aria-expanded={menu}
