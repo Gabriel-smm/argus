@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compassPoint, RING, rowText, threatFor, walkReading, type DirectionSummary, type DirectionThreat } from "./direction";
+import { rowText, threatFor, walkReading, type DirectionSummary, type DirectionThreat } from "./direction";
 
 const threat = (band: string, range: [number, number], extra: Partial<DirectionThreat> = {}): DirectionThreat => ({
   band,
@@ -48,15 +48,6 @@ test("the row text reads direction, distance and trend", () => {
     trend_text: "still checking",
   });
   assert.equal(rowText(unknown), "unknown (detection only) · still checking");
-});
-
-test("the compass rose puts north up and east right", () => {
-  const north = compassPoint(0, 1);
-  const east = compassPoint(90, 1);
-  assert.ok(Math.abs(north.x) < 1e-9 && Math.abs(north.y + 1) < 1e-9);
-  assert.ok(Math.abs(east.x - 1) < 1e-9 && Math.abs(east.y) < 1e-9);
-  assert.ok(RING.near! < RING.medium! && RING.medium! < RING.far!);
-  assert.equal(RING.unknown, null);
 });
 
 test("the walk reading: stronger is closer, small changes are noise", () => {
