@@ -64,7 +64,7 @@ const LiveStatus: FC = () => {
   );
 };
 
-/** The bar at the top of every page once signed up. */
+/** The bar at the top of every page after the landing page. */
 export const NavBar: FC = () => {
   const { t } = useT();
   const view = useView((s) => s.view);

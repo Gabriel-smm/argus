@@ -21,7 +21,7 @@ Started at SprintHack@ND and built by Gabriel Marques, Diana Lara, Inez Odon, Jo
 
 ## What it does
 
-Sign up (a demo form: no account is created) and, if you like, fill in **Edit setup** in the account menu. Then press **Listen**: Argus visits 12 everyday frequencies in turn with a HackRF (receive only), names each signal it finds, and keeps the labels over the last few passes.
+Press **Open the demo** and, if you like, fill in **Edit setup** in the account menu. Then press **Listen**: Argus visits 12 everyday frequencies in turn with a HackRF (receive only), names each signal it finds, and keeps the labels over the last few passes.
 
 - **Overview**: what needs doing, ordered by risk (act now, check soon, logged), with a review card per flagged signal: what to check, who to call, and a report to copy. **Package for HQ** saves the result as a file someone else can open.
 - **RF expert**: the receiver, a spectrum and waterfall per frequency, and the alerts: something on GPS or a restricted band, a wide signal that never stops in a shared band (possible jamming), or an unknown signal that keeps coming back. Each alert says why it stands out and what to check next, never "hostile".
@@ -40,7 +40,7 @@ On the report, **Add data** takes a list of the site's known emitters (a name an
 
 | Process | Address | Job |
 |---|---|---|
-| Next.js app | `localhost:3000` | The page: sign-up, the Overview (risk-ordered report), live listening, alerts, the Reliability page and the chat. Forwards requests to the Argus service |
+| Next.js app | `localhost:3000` | The page: the landing page, the Overview (risk-ordered report), live listening, alerts, the Reliability page and the chat. Forwards requests to the Argus service |
 | LangGraph agent | `localhost:2024` | Builds each chat turn ([frontend/backend/agent.ts](../frontend/backend/agent.ts)) |
 | Argus service | `localhost:8000` | Listens with the HackRF, names each signal with the classifier, raises alerts and keeps the current result ([pipeline/server.py](../pipeline/server.py)) |
 | Ollama | `localhost:11434` | Runs the chat model |
@@ -81,7 +81,7 @@ python -m uvicorn pipeline.server:app --host 127.0.0.1 --port 8000
 | `GET /model-health` | How far to trust each classifier class, which radios suit it, and the known issues (`pipeline/reliability.py`). 404 when `data/context/model_reliability.json` is missing (built by `scripts/build_classifier_reliability.py`) |
 | `POST /review` | Takes `{"signal_id", "profile": {"id", "fields"}, "polish"?}` and returns the review card for one flagged signal of the current result: urgency, steps, contacts and a report to copy, from `data/context/review_playbook.json`. Plain rules, no chat model; `polish` lets the chat model reword two sentences (see [PLAYBOOK.md](../data/context/PLAYBOOK.md)) |
 
-`/live/start` and `/live/role` take the role's `profile` and `setup` (the sign-in answers `site_type` and `region`): a ship's site check also knows marine radio, AIS, distress beacons and ship satellite terminals, a critical-infrastructure site is judged as a power plant, and a region outside the US swaps in the overseas frequency list. `emitters` are lists of the site's known emitters, which the site check counts as normal (`pipeline/uploads.py`). A result's `site_report.risk` is the report ordered by risk (`pipeline/risk.py`).
+`/live/start` and `/live/role` take the role's `profile` and `setup` (the setup answers `site_type` and `region`): a ship's site check also knows marine radio, AIS, distress beacons and ship satellite terminals, a critical-infrastructure site is judged as a power plant, and a region outside the US swaps in the overseas frequency list. `emitters` are lists of the site's known emitters, which the site check counts as normal (`pipeline/uploads.py`). A result's `site_report.risk` is the report ordered by risk (`pipeline/risk.py`).
 
 One result is kept at a time, in memory: the live radio's latest.
 

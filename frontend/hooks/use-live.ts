@@ -157,7 +157,9 @@ export const useLive = create<LiveState>((set, get) => {
     },
     stop: async () => {
       try {
-        absorb(await call<Snapshot>("live/stop", "POST"));
+        const stopped = await call<Snapshot>("live/stop", "POST");
+        // This reply has no report: keep the last one until the next refresh, or the page would blink empty.
+        absorb({ ...stopped, report: stopped.report ?? get().snapshot.report });
       } catch (error) {
         set({ requestError: (error as Error).message });
       }

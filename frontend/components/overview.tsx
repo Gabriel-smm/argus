@@ -50,18 +50,42 @@ const HeaderLine: FC<{ report: SiteReportData | null }> = ({ report }) => {
   );
 };
 
-/** Listen live (the HackRF, or the saved recordings when Replay was picked on the RF expert page), Stop, Chat. */
+/** Listen live: the HackRF, or the saved recordings when Replay was picked on the RF expert page. */
+const ListenButton: FC<{ large?: boolean }> = ({ large = false }) => {
+  const { t } = useT();
+  const starting = useLive((s) => s.starting);
+  const start = useLive((s) => s.start);
+  return (
+    <Button size={large ? "lg" : "sm"} className={cn(large && "h-11 px-8! text-base")} onClick={() => void start()} disabled={starting}>
+      {starting ? (
+        <Loader2Icon data-icon="inline-start" className="animate-spin motion-reduce:animate-none" />
+      ) : (
+        <PlayIcon data-icon="inline-start" />
+      )}
+      {t("overview.listen")}
+    </Button>
+  );
+};
+
+/** Why listening could not start, or stopped. */
+const LiveError: FC = () => {
+  const requestError = useLive((s) => s.requestError);
+  const radioError = useLive((s) => s.snapshot.error);
+  const message = requestError ?? radioError;
+  return message ? (
+    <p role="alert" className="text-sm text-error-text">
+      {message}
+    </p>
+  ) : null;
+};
+
+/** Listen or Stop, and Chat. */
 const LiveControls: FC = () => {
   const { t } = useT();
   const listening = useLive((s) => s.snapshot.listening);
-  const starting = useLive((s) => s.starting);
-  const start = useLive((s) => s.start);
   const stop = useLive((s) => s.stop);
-  const requestError = useLive((s) => s.requestError);
-  const radioError = useLive((s) => s.snapshot.error);
   const showChat = useChatPanel((s) => s.show);
   const unread = useChatPanel((s) => s.unread);
-  const message = requestError ?? radioError;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -71,14 +95,7 @@ const LiveControls: FC = () => {
             {t("overview.stop")}
           </Button>
         ) : (
-          <Button size="sm" onClick={() => void start()} disabled={starting}>
-            {starting ? (
-              <Loader2Icon data-icon="inline-start" className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <PlayIcon data-icon="inline-start" />
-            )}
-            {t("overview.listen")}
-          </Button>
+          <ListenButton />
         )}
         <Button variant="outline" size="sm" onClick={showChat} className="relative">
           <MessageSquareIcon data-icon="inline-start" />
@@ -86,11 +103,22 @@ const LiveControls: FC = () => {
           {unread && <span aria-hidden className="bg-status-live absolute -top-1 -right-1 size-2.5 rounded-full" />}
         </Button>
       </div>
-      {message && (
-        <p role="alert" className="text-sm text-error-text">
-          {message}
-        </p>
-      )}
+      <LiveError />
+    </div>
+  );
+};
+
+/** Before listening: one message and the Listen button, centred. A packet from the field can be opened too. */
+const Idle: FC = () => {
+  const { t } = useT();
+  return (
+    <div className="flex min-h-[calc(100dvh-14rem)] flex-col items-center justify-center gap-6 text-center">
+      <p className="max-w-xl text-2xl font-medium tracking-tight text-balance sm:text-3xl">{t("overview.idle")}</p>
+      <ListenButton large />
+      <LiveError />
+      <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-2 text-sm">
+        {t("rec.packet")} <OpenPacketLink />
+      </div>
     </div>
   );
 };
@@ -114,6 +142,8 @@ export const Overview: FC = () => {
   const current = useCurrentReport();
   const direction = useDirection();
 
+  const idle = !opened && !current && !listening;
+
   let body;
   if (opened) {
     // A packet opened at HQ: shown on its own until closed, never mixed with this computer's result.
@@ -135,14 +165,7 @@ export const Overview: FC = () => {
       </p>
     );
   } else {
-    body = (
-      <div className="text-muted-foreground flex flex-col gap-2 text-sm">
-        <p>{t("overview.idle")}</p>
-        <p className="flex flex-wrap items-center gap-2">
-          {t("rec.packet")} <OpenPacketLink />
-        </p>
-      </div>
-    );
+    body = <Idle />;
   }
 
   return (
@@ -151,9 +174,9 @@ export const Overview: FC = () => {
       <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6">
         <div>
           <h1 className="text-2xl font-medium tracking-tight">{t("nav.overview")}</h1>
-          <HeaderLine report={current?.report ?? null} />
+          {!idle && <HeaderLine report={current?.report ?? null} />}
         </div>
-        <LiveControls />
+        {!idle && <LiveControls />}
         {body}
       </main>
     </div>

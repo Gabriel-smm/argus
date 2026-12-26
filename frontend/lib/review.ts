@@ -30,12 +30,10 @@ export type PreviewContact = { id: string; short: string; name: string; status: 
 
 export type ProfileFields = Record<string, string>;
 
-/** What sign-up and setup save in this browser: never the email or the password. */
+/** What the app saves in this browser: the open profile and its setup answers. */
 export type SavedProfile = {
   active: string | null;
   fields: Record<string, ProfileFields>;
-  /** The name given at sign-up; absent in older saves. */
-  name?: string;
 };
 
 export type Urgency = "urgent" | "soon" | "log";
@@ -100,13 +98,13 @@ export type CardField =
 
 export const EMPTY_SAVED: SavedProfile = { active: null, fields: {} };
 
-/** Read what sign-up saved; anything unreadable counts as not signed in. */
+/** Read what the app saved; anything unreadable counts as nothing saved. */
 export function parseSaved(text: string | null): SavedProfile {
   if (!text) return EMPTY_SAVED;
   try {
     const value: unknown = JSON.parse(text);
     if (!value || typeof value !== "object") return EMPTY_SAVED;
-    const { active, fields, name } = value as Record<string, unknown>;
+    const { active, fields } = value as Record<string, unknown>;
     const clean: Record<string, ProfileFields> = {};
     if (fields && typeof fields === "object") {
       for (const [profile, answers] of Object.entries(fields as Record<string, unknown>)) {
@@ -121,7 +119,6 @@ export function parseSaved(text: string | null): SavedProfile {
     return {
       active: typeof active === "string" ? active : null,
       fields: clean,
-      ...(typeof name === "string" && name ? { name } : {}),
     };
   } catch {
     return EMPTY_SAVED;

@@ -28,8 +28,8 @@ Argus started at SprintHack@ND (October 2026) and grew into a live radio monitor
 | Scan page as a live pipeline view (removed again when the app became live-only, #19) | Diana | `pipeline/trace.py` | #18 |
 | Uploaded recordings and lists of known emitters | Diana | `pipeline/uploads.py`, `frontend/components/added-files.tsx` | #18 |
 | App made live-only: Laya scan, demo scenes and scan page taken out (code archived) | Gabriel | `pipeline/server.py`, `frontend/` | #19 |
-| Combined app: sign-in, Overview, RF expert (Gabriel's monitor), Reliability and data, nav bar | Diana | `frontend/components/app-shell.tsx`, `nav-bar.tsx`, `overview.tsx`, `sign-in.tsx`, `role-menu.tsx` | #18 |
-| Direction to drones from the squad simulation | Juan (simulation), Diana (connection to the app) | `direction-sim/`, `pipeline/direction.py`, `frontend/components/direction-panel.tsx` | #20 |
+| Combined app: sign-in, Overview, RF expert (Gabriel's monitor), Reliability and data, nav bar | Diana | `frontend/components/app-shell.tsx`, `nav-bar.tsx`, `overview.tsx`, `setup.tsx` (first `sign-in.tsx`), `account-menu.tsx` (first `role-menu.tsx`) | #18 |
+| Direction to drones from the squad simulation | Juan (simulation), Diana (connection to the app) | `direction-sim/`, `pipeline/direction.py`, `frontend/hooks/use-direction.ts`, `frontend/lib/direction.ts` | #20 |
 
 ## Gabriel Marques
 
@@ -49,11 +49,11 @@ Argus started at SprintHack@ND (October 2026) and grew into a live radio monitor
 - **Risk report**: every signal as Act now, Check soon, Log it or Normal here (`pipeline/risk.py`, `live_risk.py`).
 - **Classifier reliability**: how far to trust each class, which radios it works with, known issues (`pipeline/reliability.py`, `scripts/build_reliability.py`, `scripts/build_classifier_reliability.py`, `/model-health`).
 - **Sign-in roles** (military site survey, commercial ship) and their setup questions (`data/context/user_profiles.json`, `/profiles`, `/contacts`).
-- **Scan page** (taken out of the app in #19): demo scenes and the pipeline trace (`pipeline/trace.py`). Still in the app from that work: the frequency strip, the language menu (English, Spanish, French) and field-to-HQ packets (`frontend/lib/i18n.ts`, `lib/packet.ts`).
+- **Scan page** (taken out of the app in #19): demo scenes and the pipeline trace (`pipeline/trace.py`). Still in the app from that work: the language menu (English, Spanish, French) and field-to-HQ packets (`frontend/lib/i18n.ts`, `lib/packet.ts`).
 - **Uploads** of recordings and known emitters (`pipeline/uploads.py`).
-- **Data page**: Air View and Backend View (`frontend/components/data-page.tsx`, `backend-view.tsx`, `/bands`).
+- **Data page**: the first version, with Air View and Backend View, now the Reliability page (`frontend/components/data-page.tsx`, `frontend/lib/backend-view.ts`, `/bands`).
 - **The combined app**: Overview, RF expert, Reliability and data, nav bar, setup form (`frontend/components/app-shell.tsx` and neighbours).
-- **Direction in the app**: connected Juan's simulation to the service and the pages (`pipeline/direction.py`, `/direction`, `frontend/lib/direction.ts`, `direction-panel.tsx`).
+- **Direction in the app**: connected Juan's simulation to the service and the pages (`pipeline/direction.py`, `/direction`, `frontend/hooks/use-direction.ts`, `frontend/lib/direction.ts`).
 
 ## Inez Odon
 

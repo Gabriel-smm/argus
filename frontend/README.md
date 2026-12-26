@@ -1,6 +1,6 @@
 The Argus app: it listens with a HackRF (or plays saved recordings), names each signal with the signal classifier, says what needs doing in plain words, ordered by risk, shows the live spectrum in detail for technical users, says how far to trust the classifier, and opens a local chat that explains it all. It is a Next.js UI on [assistant-ui](https://github.com/assistant-ui/assistant-ui), with a small LangGraph agent (`backend/agent.ts`) on Ollama.
 
-José Lima built the first version (chat app and agent). Diana Lara built the sign-in, Overview, review cards, Scan and Data pages and the combined app; Gabriel Marques built the live monitor (RF expert page). Details per file in [team.md](../documentation/team.md).
+José Lima built the first version (chat app and agent). Diana Lara built the first sign-in page, Overview, review cards, Scan and Data pages and the combined app; Gabriel Marques built the live monitor (RF expert page). Details per file in [team.md](../documentation/team.md).
 
 ## Getting started
 
@@ -36,19 +36,19 @@ José Lima built the first version (chat app and agent). Diana Lara built the si
 
    Run them one by one with `npm run dev:frontend`, `npm run dev:backend` and `npm run dev:pipeline`.
 
-## Landing page and sign-up
+## Landing page and setup
 
-The first page (`components/landing.tsx`) says what Argus is, with one **Sign up** button. It opens `/?page=signup` (`components/sign-up.tsx`): name, email and password. It is a demo form: no account is created, the email and password are never stored or sent, and only the name is kept in this browser, for the account menu.
+The first page (`components/landing.tsx`) says what Argus is, with one **Open the demo** button that goes straight to the Overview. There is no sign-up and no account.
 
 Everyone uses one profile, `military_site_survey` from `data/context/user_profiles.json` (`SITE_PROFILE` in `hooks/use-profile.ts`). The other profiles stay in the service, but the app no longer offers them.
 
-**Set up for your team** (`components/setup.tsx`) opens from **Edit setup** in the account menu: site type, region and two phone numbers, all optional, with a preview of who the review cards will call (`POST /contacts`). Answers are saved in this browser and sent only to the local service. Site type and region pick the site profile and frequency list (see [data/context/README.md](../data/context/README.md#what-the-sign-in-answers-change)); phone numbers never go with a live request.
+**Set up for your team** (`components/setup.tsx`) opens from **Edit setup** in the account menu: site type, region and two phone numbers, all optional, with a preview of who the review cards will call (`POST /contacts`). Answers are saved in this browser and sent only to the local service. Site type and region pick the site profile and frequency list (see [data/context/README.md](../data/context/README.md#what-the-setup-answers-change)); phone numbers never go with a live request.
 
 `/?fresh=1` starts at the landing page with nothing saved, for a clean demo.
 
 ## Navigation
 
-Every page after sign-up has a bar at the top (`components/nav-bar.tsx`): the eagle and **ARGUS** (back to the Overview), three links with the current one highlighted, then a live status (**Live · HackRF** while the radio receives, **Recording** while replaying, **No sensor** otherwise), the language menu (English, Español, Français) and the account menu (**Edit setup**, **Sign out**). On a narrow screen the links fold into a menu button. The pages follow the URL:
+Every page after the landing page has a bar at the top (`components/nav-bar.tsx`): the eagle and **ARGUS** (back to the Overview), three links with the current one highlighted, then a live status (**Live · HackRF** while the radio receives, **Recording** while replaying, **No sensor** otherwise), the language menu (English, Español, Français) and the account menu (**Edit setup**, **Sign out**). On a narrow screen the links fold into a menu button. The pages follow the URL:
 
 | Page | URL | What |
 |---|---|---|
@@ -64,7 +64,7 @@ The chat panel, live polling (`components/live-sync.tsx`) and the auto-explain a
 
 The report (`components/site-report.tsx`, from `pipeline/risk.py`) is a headline, three cards and a table. The cards count the signals to **Act now**, to **Check soon** and with **No action** (to log, or normal here); a click on a card fills the table with its signals. The most urgent card that has signals is open at first. The report is fed live from `GET /live` (`pipeline/live_risk.py`) and updates as signals arrive.
 
-Each table line gives the name, the frequency and, when the radio measured one, a rough distance. Opening a line explains it: for Act now and Check soon, the review card (`components/review-card.tsx`, `POST /review`) with what Argus detected, numbered steps, who to call, **Copy report** and what not to do. Before anything is heard, the page says to press Listen and offers to open a packet sent from the field. A packet from before risk levels is browsed by type instead.
+Each table line gives the name, the frequency and, when the radio measured one, a rough distance. Opening a line explains it: for Act now and Check soon, the review card (`components/review-card.tsx`, `POST /review`) with what Argus detected, numbered steps, who to call, **Copy report** and what not to do. Before anything is heard, the page shows only a centred message, the **Listen live** button and a link to open a packet sent from the field. A packet from before risk levels is browsed by type instead.
 
 **Authorised devices.** A list of known devices added with **Add data** is the ship's or site's authorised list. A Wi-Fi or Bluetooth device not on it is "Not on the ship's list" (or the site's): Check soon, Act now once it has stayed more than 10 minutes. Wi-Fi counts only when Gabriel's Wi-Fi frame detection confirms it, since the Wi-Fi rule can fire on noise. A network name or maker that matches Starlink or SpaceX adds "It looks like a Starlink router."
 
@@ -88,7 +88,7 @@ The alert rules live in `pipeline/live_alerts.py`. An alert never says "hostile"
 
 ## Reliability
 
-`components/data-page.tsx`, from `GET /model-health`, for the classifier the app uses. Three figures (correct in the lab, correct with noise added, and the confidence needed to give a name), then three bar charts: results at places the model never trained on, results per signal type in the lab with noise added, and the most common mix-ups. Results under 60% are amber; hover or focus a bar for its sample count. The known problems follow, each opening on its detail and fix. **Download table (CSV)** and **Download full report (JSON)** hold the rest: the data sources, the radio and the previous model. Every number comes from `scripts/build_classifier_reliability.py`, which reads `models/signal-classifier/meta.json` and the result tables in `finetune/README.md`.
+`components/data-page.tsx`, from `GET /model-health`, for the classifier the app uses. Three figures (correct in the lab, correct with noise added, and the confidence needed to give a name), then three bar charts: results at places the model never trained on, results per signal type in the lab with noise added, and the most common mix-ups. They come from different models, and the page labels each: the figures are the model in use (lab and room recordings), the two lab charts are the earlier lab-only model, and each new place is scored by a model that never trained on it. Results under 60% are amber; hover or focus a bar for its sample count. The known problems follow, each opening on its detail and fix. **Download table (CSV)** and **Download full report (JSON)** hold the rest: the data sources, the radio and the previous model. Every number comes from `scripts/build_classifier_reliability.py`, which reads `models/signal-classifier/meta.json` and the result tables in `finetune/README.md`.
 
 ## Chat
 
@@ -98,7 +98,7 @@ A panel on the right (`components/chat-panel.tsx`); listening keeps running unde
 
 ```
 app/page.tsx                    the app shell
-components/app-shell.tsx        landing, sign-up, navigation bar, the three pages, shared chat and polling
+components/app-shell.tsx        landing, navigation bar, the three pages, shared chat and polling
 components/nav-bar.tsx          logo, page links, live status, language and role
 components/overview.tsx         the executive view
 components/monitor/             Gabriel's live monitor (RF expert page):
@@ -113,7 +113,6 @@ components/monitor/             Gabriel's live monitor (RF expert page):
 components/stop-list.tsx        one row per stop: its spectrum and steadiest label; click to zoom
 components/data-page.tsx        Reliability: figures, bar charts and known problems
 components/landing.tsx          the first page, and the frame of the pages without the bar
-components/sign-up.tsx          the demo sign-up form
 components/setup.tsx            Set up for your team
 components/account-menu.tsx     the account menu: Edit setup, Sign out
 components/language-menu.tsx    the globe button: English, Spanish, French
@@ -129,7 +128,7 @@ app/api/[..._path]/route.ts     proxy to the agent (see Deployment security)
 hooks/use-live.ts               the live snapshot, hold, history, zoom, alerts
 hooks/use-added-files.ts        the known-devices lists added in the app
 hooks/use-current-report.ts     the report the pages show: the live one
-hooks/use-profile.ts            the sign-up name and the setup answers
+hooks/use-profile.ts            the open profile and the setup answers
 hooks/use-view.ts               which page, from the URL
 hooks/use-chat-panel.ts         chat panel closed, open or expanded, and the unread dot
 hooks/use-direction.ts          polls GET /direction
@@ -146,7 +145,6 @@ lib/example-alert.ts            a made-up alert for the demo, never sent to the 
 lib/direction.ts                direction types and helpers (tested)
 lib/review.ts                   roles and review card types (tested)
 lib/pipeline-trace.ts           the seven-stage trace and its timeline (tested)
-lib/level-style.ts              a risk level's colour, likely name and frequency
 lib/request-context.ts          the proxy's same-site check
 lib/i18n.ts                     English, Spanish and French
 ```

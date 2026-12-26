@@ -6,6 +6,7 @@ import eagleIcon from "@/app/eagle_icon.png";
 import { LanguageMenu } from "@/components/language-menu";
 import { Logo } from "@/components/nav-bar";
 import { Button } from "@/components/ui/button";
+import { useProfile } from "@/hooks/use-profile";
 import { useView } from "@/hooks/use-view";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -21,17 +22,20 @@ export const PublicPage: FC<{ className?: string; children: ReactNode }> = ({ cl
   </div>
 );
 
-/** The first page: what Argus is, and one button. */
+/** The first page: what Argus is, and one button that opens the Overview. */
 export const Landing: FC = () => {
   const { t } = useT();
-  const openSignUp = useView((s) => s.openSignUp);
+  const openDemo = () => {
+    useView.getState().setView("overview");
+    useProfile.getState().openDemo();
+  };
   return (
     <PublicPage className="flex max-w-2xl flex-col items-center gap-6 text-center">
       <img src={eagleIcon.src} alt="" className="h-20 w-auto select-none" draggable={false} />
       <h1 className="text-4xl font-medium tracking-tight text-balance sm:text-5xl">{t("landing.title")}</h1>
       <p className="text-muted-foreground max-w-lg text-lg text-balance">{t("landing.text")}</p>
-      <Button size="lg" className="h-11 px-8 text-base" onClick={openSignUp}>
-        {t("signup.open")}
+      <Button size="lg" className="h-11 px-8 text-base" onClick={openDemo}>
+        {t("landing.open")}
       </Button>
     </PublicPage>
   );

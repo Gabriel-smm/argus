@@ -35,7 +35,7 @@ In the lab, Argus named 99.0% of test signals correctly. In places it had not tr
 | Where it was tested | Signal | Test samples | Named correctly |
 |---|---|---|---|
 | Lab | All | 1,555 | 99.0% |
-| Lab, with simulated interference | All | 793 | 85.1% |
+| Lab, with added noise and distortion | All | 793 | 85.1% |
 | New place: bedroom | Bluetooth | 539 | 98.0% |
 | New place: bedroom | FM radio | 448 | 88.6% |
 | New place: bedroom | LTE | 43 | 37.2% |
@@ -79,7 +79,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>, sign up (a demo form, no real account), choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
+Then open <http://localhost:3000>, press **Open the demo**, choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
 
 ## Read more
 

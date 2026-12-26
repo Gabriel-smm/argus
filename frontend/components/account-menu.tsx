@@ -12,12 +12,11 @@ import { cn } from "@/lib/utils";
 export const AccountMenu: FC = () => {
   const { t } = useT();
   const active = useProfile((s) => s.active);
-  const name = useProfile((s) => s.name);
   const editSetup = useProfile((s) => s.editSetup);
   const signOut = useProfile((s) => s.signOut);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const label = name || t("account.default");
+  const label = t("account.default");
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +48,7 @@ export const AccountMenu: FC = () => {
         className="bg-muted/60 hover:bg-muted flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors motion-reduce:transition-none"
       >
         <UserRoundIcon aria-hidden className="text-muted-foreground size-3.5" />
-        <span className="max-w-[12rem] truncate">
+        <span className="hidden sm:inline">
           {label}
         </span>
         <ChevronDownIcon aria-hidden className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />

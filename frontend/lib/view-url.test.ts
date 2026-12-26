@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { searchForView, viewFromSearch, wantsFresh, wantsSignUp } from "./view-url";
+import { searchForView, viewFromSearch, wantsFresh } from "./view-url";
 
 test("each URL opens its page; anything else is the Overview", () => {
   assert.equal(viewFromSearch(""), "overview");
@@ -21,10 +21,4 @@ test("fresh=1 asks for a clean start", () => {
   assert.equal(wantsFresh("?fresh=1"), true);
   assert.equal(wantsFresh("?fresh=0"), false);
   assert.equal(wantsFresh(""), false);
-});
-
-test("the sign-up page has its own URL, dropped once the app opens", () => {
-  assert.equal(wantsSignUp("?page=signup"), true);
-  assert.equal(wantsSignUp(""), false);
-  assert.equal(searchForView("overview", "?page=signup"), "");
 });
