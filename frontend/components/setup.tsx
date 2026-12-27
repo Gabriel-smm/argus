@@ -25,7 +25,7 @@ const SECTION_KEYS: Record<string, MessageKey> = {
 
 const PREVIEW_DELAY_MS = 250;
 
-export const inputClass =
+const inputClass =
   "bg-background focus-visible:ring-ring/50 placeholder:text-muted-foreground/70 h-11 w-full rounded-lg border px-3 text-base outline-none focus-visible:ring-2 sm:text-sm";
 
 const Field: FC<{ field: SetupField; value: string; onChange: (value: string) => void }> = ({
@@ -170,7 +170,7 @@ const SetupForm: FC<{ profile: Profile }> = ({ profile }) => {
   );
 };
 
-/** "Edit setup" in the account menu. The questions come from the Argus service. */
+/** "Edit setup" in the menu. The questions come from the Argus service. */
 export const Setup: FC = () => {
   const { t, language } = useT();
   const profile = useProfile((s) => s.profiles?.find((entry) => entry.id === SITE_PROFILE));

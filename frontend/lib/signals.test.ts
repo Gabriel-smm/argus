@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { exampleAlert } from "./example-alert";
 import { at, binOf, slice, xOf } from "./panorama";
 import { listWords, summarize } from "./summary";
-import { type Alert, EMPTY_SNAPSHOT, type Snapshot, type StopView, formatAgo, formatDuration, formatFrequency, signalName, sortAlerts } from "./signals";
+import { type Alert, EMPTY_SNAPSHOT, type Snapshot, type StopView, formatAgo, formatDuration, formatFrequency, radioMissing, replayEmpty, signalName, sortAlerts } from "./signals";
 
 test("plain names for classifier labels", () => {
   assert.equal(signalName("wifi"), "Wi-Fi");
@@ -12,6 +12,17 @@ test("plain names for classifier labels", () => {
   assert.equal(signalName("unknown"), "Unknown");
   assert.equal(signalName(""), "Unknown");
   assert.equal(signalName("something_new"), "something_new");
+});
+
+test("what is missing before listening: the HackRF, or the recordings", () => {
+  const radio = { kind: "radio", name: "HackRF One" } as const;
+  const replay = { kind: "replay", name: "Saved recordings" } as const;
+  assert.equal(radioMissing({ ...radio, connected: false }), true);
+  assert.equal(radioMissing({ ...radio, connected: true }), false);
+  assert.equal(radioMissing({ ...replay, connected: false }), false);
+  assert.equal(replayEmpty({ ...replay, connected: false }), true);
+  assert.equal(replayEmpty({ ...replay, connected: true }), false);
+  assert.equal(radioMissing(null) || replayEmpty(null), false);
 });
 
 test("frequencies in MHz or GHz", () => {

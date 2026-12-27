@@ -15,22 +15,21 @@ test("telHref refuses text with no number", () => {
   assert.equal(telHref("   "), null);
 });
 
-test("parseSaved reads a saved sign-in", () => {
+test("parseSaved reads a saved profile", () => {
   const saved = parseSaved(
     JSON.stringify({ active: "commercial_ship", fields: { commercial_ship: { region: "Baltic", flag: "USA" } } }),
   );
   assert.deepEqual(saved, { active: "commercial_ship", fields: { commercial_ship: { region: "Baltic", flag: "USA" } } });
 });
 
-test("parseSaved keeps the sign-up name, and nothing else it does not know", () => {
+test("parseSaved keeps nothing it does not know, such as the name older versions saved", () => {
   assert.deepEqual(parseSaved(JSON.stringify({ active: "x", fields: {}, name: "Ana", password: "p" })), {
     active: "x",
     fields: {},
-    name: "Ana",
   });
 });
 
-test("parseSaved treats anything unreadable as signed out", () => {
+test("parseSaved treats anything unreadable as nothing saved", () => {
   assert.deepEqual(parseSaved(null), EMPTY_SAVED);
   assert.deepEqual(parseSaved("{not json"), EMPTY_SAVED);
   assert.deepEqual(parseSaved("[1, 2]"), { active: null, fields: {} });

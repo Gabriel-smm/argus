@@ -19,12 +19,12 @@ type ProfileState = SavedProfile & {
   /** Read the saved choice. With `fresh`, forget everything Argus saved in this browser first. */
   restore: (fresh?: boolean) => void;
   load: () => Promise<void>;
-  /** Open the app. Only the name is kept, in this browser, for the account menu. */
-  signUp: (name: string) => void;
+  /** Open the app from the landing page. */
+  openDemo: () => void;
   /** Keep the setup answers and close the setup screen. */
   saveSetup: (fields: ProfileFields) => void;
-  /** Forget the name and every answer, and go back to the landing page. */
-  signOut: () => void;
+  /** Forget every answer, and go back to the landing page. */
+  exitDemo: () => void;
   /** The setup screen is open ("Edit setup"). */
   editing: boolean;
   editSetup: () => void;
@@ -36,18 +36,17 @@ function save(state: SavedProfile) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Private windows and blocked storage: the sign-up lasts until the page reloads.
+    // Private windows and blocked storage: the answers last until the page reloads.
   }
 }
 
 /**
- * Who is using Argus. A demo sign-up: no real account, nothing leaves this computer. The
+ * Who is using Argus. There is no account, and nothing leaves this computer. The setup
  * answers (region, phone numbers) are kept in this browser and sent only to the local
  * Argus service, to fill in review cards.
  */
 export const useProfile = create<ProfileState>((set, get) => ({
   ...EMPTY_SAVED,
-  name: undefined,
   restored: false,
   profiles: null,
   loadError: false,
@@ -62,7 +61,7 @@ export const useProfile = create<ProfileState>((set, get) => ({
       }
       saved = parseSaved(window.localStorage.getItem(STORAGE_KEY));
     } catch {
-      // Storage unavailable: start signed out.
+      // Storage unavailable: start at the landing page.
     }
     // Browsers that saved one of the older roles move to the one profile.
     set({ ...saved, active: saved.active ? SITE_PROFILE : null, restored: true });
@@ -80,20 +79,20 @@ export const useProfile = create<ProfileState>((set, get) => ({
     }
   },
 
-  signUp: (name) => {
-    const next = { active: SITE_PROFILE, fields: get().fields, name };
+  openDemo: () => {
+    const next = { active: SITE_PROFILE, fields: get().fields };
     set({ ...next, editing: false });
     save(next);
   },
 
   saveSetup: (fields) => {
-    const next = { active: SITE_PROFILE, fields: { ...get().fields, [SITE_PROFILE]: fields }, name: get().name };
+    const next = { active: SITE_PROFILE, fields: { ...get().fields, [SITE_PROFILE]: fields } };
     set({ ...next, editing: false });
     save(next);
   },
 
-  signOut: () => {
-    set({ ...EMPTY_SAVED, name: undefined, editing: false });
+  exitDemo: () => {
+    set({ ...EMPTY_SAVED, editing: false });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -116,7 +115,7 @@ export function siteAnswers(fields: ProfileFields | undefined = currentProfile()
   );
 }
 
-/** The signed-in role's id and answers, for requests to the Argus service. */
+/** The active profile's id and answers, for requests to the Argus service. */
 export function currentProfile(): { id: string; fields: ProfileFields } | null {
   const { active, fields } = useProfile.getState();
   return active ? { id: active, fields: fields[active] ?? {} } : null;

@@ -74,6 +74,6 @@ export type ReportSummary = {
   } | null;
   /** The role the site check used (user_profiles.json id). */
   profile?: string | null;
-  /** The sign-in answers that picked the site and frequency list (site type, region). */
+  /** The setup answers that picked the site and frequency list (site type, region). */
   setup?: Record<string, string>;
 };

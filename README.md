@@ -8,7 +8,7 @@ Argus tells you which radio signals are around you, in plain language. It listen
 
 ## The app
 
-![The Argus app saying "All clear", with Bluetooth, cellular and FM radio named and one signal it could not name](documentation/assets/app.png)
+![The Argus app saying "All clear", with Bluetooth, cellular, a digital signal and FM radio named, and two signals it could not name](documentation/assets/app.png)
 
 The app puts what needs attention first, and a chat answers questions such as "Is anything unusual?"
 
@@ -35,7 +35,7 @@ In the lab, Argus named 99.0% of test signals correctly. In places it had not tr
 | Where it was tested | Signal | Test samples | Named correctly |
 |---|---|---|---|
 | Lab | All | 1,555 | 99.0% |
-| Lab, with simulated interference | All | 793 | 85.1% |
+| Lab, with added noise and distortion | All | 793 | 85.1% |
 | New place: bedroom | Bluetooth | 539 | 98.0% |
 | New place: bedroom | FM radio | 448 | 88.6% |
 | New place: bedroom | LTE | 43 | 37.2% |
@@ -79,7 +79,13 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>, sign up (a demo form, no real account), choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
+No HackRF? Download the [demo recordings](https://github.com/Gabriel-smm/argus/releases/tag/demo-replay-2026-12) (108 MB) for Replay, from the repository root:
+
+```bash
+curl -L https://github.com/Gabriel-smm/argus/releases/download/demo-replay-2026-12/argus-demo-replay.tar.gz | tar xz -C mod-classifier
+```
+
+Then open <http://localhost:3000>, press **Open the demo**, choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
 
 ## Read more
 

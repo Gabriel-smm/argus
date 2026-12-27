@@ -12,7 +12,7 @@ import { Waterfall } from "@/components/monitor/waterfall";
 import { StopList } from "@/components/stop-list";
 import { Button } from "@/components/ui/button";
 import { useChatPanel } from "@/hooks/use-chat-panel";
-import { useDevice, useLive } from "@/hooks/use-live";
+import { useDevice, useLive, useLiveProblem } from "@/hooks/use-live";
 import { formatDuration, formatFrequency } from "@/lib/signals";
 import { cn } from "@/lib/utils";
 
@@ -144,9 +144,7 @@ function Controls() {
 }
 
 function Problems() {
-  const requestError = useLive((s) => s.requestError);
-  const radioError = useLive((s) => s.snapshot.error);
-  const message = requestError ?? radioError;
+  const message = useLiveProblem();
   if (!message) return null;
   return <p role="alert" className="border-destructive bg-destructive/10 text-error-text rounded-xl border px-4 py-3 text-sm">{message}</p>;
 }

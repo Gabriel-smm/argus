@@ -10,21 +10,21 @@ Each review card reads top to bottom: **What Argus detected → Do this now → 
 
 Teams surveying a base, forward site or critical infrastructure before or during operations.
 
-Setup at login: Site type, Region, Unit spectrum manager / S6 phone, Team leader phone.
+Setup questions: Site type, Region, Unit spectrum manager / S6 phone, Team leader phone.
 
 ### RF expert
 
 Technical analysts who read the live spectrum, the waterfall and each device in detail. Cards use the military survey's wording; the contact is the unit spectrum manager / S6. Starts on the RF expert page.
 
-Setup at login: Region, Unit spectrum manager / S6 phone.
+Setup questions: Region, Unit spectrum manager / S6 phone.
 
 ### Commercial ship
 
 Bridge teams and security officers on merchant ships, in port or underway.
 
-Setup at login: Ship name, Where are you?, Sea area, Flag state, Company Security Officer phone.
+Setup questions: Ship name, Where are you?, Sea area, Flag state, Company Security Officer phone.
 
-What each setup answer changes is listed under the field at sign-in (`hint` in `user_profiles.json`) and in [README.md](README.md#what-the-sign-in-answers-change).
+What each setup answer changes is listed under the field in the setup form (`hint` in `user_profiles.json`) and in [README.md](README.md#what-the-setup-answers-change).
 
 ## Contacts
 
@@ -34,9 +34,9 @@ What each setup answer changes is listed under the field at sign-in (`hint` in `
 | UK Maritime Trade Operations (UKMTO) | +44 2392 222060 | +44 7779 966976, +44 7585 795608; watchkeepers@ukmto.org; https://www.ukmto.org/reporting-formats/incident-report | Incidents and electronic interference in the Red Sea, Gulf of Aden, Arabian Sea, Gulf of Oman, Strait of Hormuz and Persian Gulf (UKMTO Voluntary Reporting Area). |
 | NATO Shipping Centre (NSC) | +44 1923 956574 | info@shipping.nato.int; https://shipping.nato.int/nsc/page10303037.aspx | Electronic interference and suspicious activity, especially in the Mediterranean, Black Sea and Baltic. Accepts reports from anywhere. |
 | Officer of the watch / Master | on board |  | Always first on board. |
-| Company Security Officer (CSO) | set at login |  | Company reporting after the bridge is informed. |
-| Unit spectrum manager / S6 | set at login |  | First call for interference. Starts a JSIR report if needed. |
-| Survey team leader / commander | set at login |  | Always first on a military survey. |
+| Company Security Officer (CSO) | set in Edit setup |  | Company reporting after the bridge is informed. |
+| Unit spectrum manager / S6 | set in Edit setup |  | First call for interference. Starts a JSIR report if needed. |
+| Survey team leader / commander | set in Edit setup |  | Always first on a military survey. |
 
 Region routing for ships: US waters → US Coast Guard Navigation Center (NAVCEN); Red Sea / Gulf of Aden / Gulf of Oman / Persian Gulf → UK Maritime Trade Operations (UKMTO), NATO Shipping Centre (NSC); Mediterranean → NATO Shipping Centre (NSC); Black Sea → NATO Shipping Centre (NSC); Baltic → NATO Shipping Centre (NSC); Other → NATO Shipping Centre (NSC), US Coast Guard Navigation Center (NAVCEN). US-flag ships also report GPS problems to NAVCEN.
 

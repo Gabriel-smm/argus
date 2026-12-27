@@ -37,12 +37,16 @@ function download(name: string, type: string, body: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-const Panel: FC<{ title: string; className?: string; children: ReactNode }> = ({ title, className, children }) => (
+/** `model` says which model the panel's numbers come from: they are not all the one in use. */
+const Panel: FC<{ title: string; model: string; className?: string; children: ReactNode }> = ({ title, model, className, children }) => (
   <section aria-label={title} className={cn("bg-card flex flex-col rounded-xl border", className)}>
     <h2 className="text-muted-foreground flex min-h-10 items-center border-b px-4 py-2 font-mono text-[11px] font-medium tracking-wider uppercase">
       {title}
     </h2>
-    <div className="flex flex-1 flex-col gap-3 p-4">{children}</div>
+    <div className="flex flex-1 flex-col gap-3 p-4">
+      <p className="text-muted-foreground text-xs">{model}</p>
+      {children}
+    </div>
   </section>
 );
 
@@ -104,7 +108,7 @@ const Charts: FC<{ data: ModelHealth }> = ({ data }) => {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title={t("backend.chart.places")}>
+      <Panel title={t("backend.chart.places")} model={t("backend.model.places")}>
         <ul className="flex flex-col gap-3">
           {tested.map((group) => (
             <li key={group.id}>
@@ -132,7 +136,7 @@ const Charts: FC<{ data: ModelHealth }> = ({ data }) => {
       </Panel>
 
       <div className="flex flex-col gap-4">
-        <Panel title={t("backend.chart.lab")}>
+        <Panel title={t("backend.chart.lab")} model={t("backend.model.lab")}>
           <ul>
             {lab.map((bar) => (
               <Bar
@@ -147,7 +151,7 @@ const Charts: FC<{ data: ModelHealth }> = ({ data }) => {
           {lab.some((bar) => bar.score < WEAK_BELOW) && <WeakLegend />}
         </Panel>
 
-        <Panel title={t("backend.chart.mixed")} className="flex-1">
+        <Panel title={t("backend.chart.mixed")} model={t("backend.model.lab")} className="flex-1">
           <ul>
             {mixed.map((item) => (
               <Bar
@@ -232,6 +236,7 @@ export const DataPage: FC = () => {
               <Figure value={percent(data.reliability.headline.lab_stress_accuracy)} label={t("backend.figure.noise")} />
               <Figure value={percent(data.reliability.model.threshold)} label={t("backend.figure.threshold")} />
             </div>
+            <p className="text-muted-foreground -mt-2 text-sm">{t("backend.model.current")}</p>
             <Charts data={data} />
             {data.known_issues && <Problems issues={data.known_issues.issues} />}
             <div className="flex flex-wrap gap-2">
