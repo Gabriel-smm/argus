@@ -170,7 +170,7 @@ const SetupForm: FC<{ profile: Profile }> = ({ profile }) => {
   );
 };
 
-/** "Edit setup" in the account menu. The questions come from the Argus service. */
+/** "Edit setup" in the menu. The questions come from the Argus service. */
 export const Setup: FC = () => {
   const { t, language } = useT();
   const profile = useProfile((s) => s.profiles?.find((entry) => entry.id === SITE_PROFILE));

@@ -5,8 +5,9 @@ import { create } from "zustand";
 import { useAddedFiles } from "@/hooks/use-added-files";
 import { currentProfile, siteAnswers } from "@/hooks/use-profile";
 import { EXAMPLE_ALERT_ID, exampleAlert } from "@/lib/example-alert";
+import { useT } from "@/lib/i18n";
 import { knownEmitters } from "@/lib/added-files";
-import { type Alert, type Device, EMPTY_SNAPSHOT, type Snapshot } from "@/lib/signals";
+import { type Alert, type Device, EMPTY_SNAPSHOT, replayEmpty, type Snapshot } from "@/lib/signals";
 
 export const LISTENING_POLL_MS = 750;
 export const IDLE_POLL_MS = 3000;
@@ -183,4 +184,13 @@ export function useDevice(): Device | null {
   const listening = useLive((s) => s.snapshot.listening ? s.snapshot.device : null);
   const idle = useLive((s) => s.device);
   return listening ?? idle;
+}
+
+/** Why listening cannot start, or stopped. Replay without recordings says so for as long as it is picked. */
+export function useLiveProblem(): string | null {
+  const { t } = useT();
+  const noRecordings = replayEmpty(useDevice());
+  const requestError = useLive((s) => s.requestError);
+  const radioError = useLive((s) => s.snapshot.error);
+  return noRecordings ? t("live.noRecordings") : (requestError ?? radioError);
 }

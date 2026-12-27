@@ -8,15 +8,15 @@ import { useView } from "@/hooks/use-view";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** The account chip at the top right, with Edit setup and Sign out. */
+/** The menu at the top right, with Edit setup and Exit demo. */
 export const AccountMenu: FC = () => {
   const { t } = useT();
   const active = useProfile((s) => s.active);
   const editSetup = useProfile((s) => s.editSetup);
-  const signOut = useProfile((s) => s.signOut);
+  const exitDemo = useProfile((s) => s.exitDemo);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const label = t("account.default");
+  const label = t("menu.label");
 
   useEffect(() => {
     if (!open) return;
@@ -43,7 +43,7 @@ export const AccountMenu: FC = () => {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t("account.menu", { name: label })}
+        aria-label={label}
         onClick={() => setOpen((value) => !value)}
         className="bg-muted/60 hover:bg-muted flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors motion-reduce:transition-none"
       >
@@ -59,9 +59,9 @@ export const AccountMenu: FC = () => {
             [
               ["role.edit", editSetup],
               [
-                "role.signOut",
+                "menu.exit",
                 () => {
-                  signOut();
+                  exitDemo();
                   useView.getState().openLanding();
                 },
               ],

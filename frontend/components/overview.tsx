@@ -10,11 +10,11 @@ import { Button } from "@/components/ui/button";
 import { useChatPanel } from "@/hooks/use-chat-panel";
 import { useCurrentReport } from "@/hooks/use-current-report";
 import { useDirection } from "@/hooks/use-direction";
-import { useLive } from "@/hooks/use-live";
+import { useDevice, useLive, useLiveProblem } from "@/hooks/use-live";
 import { useProfile } from "@/hooks/use-profile";
 import { useT } from "@/lib/i18n";
 import type { ReportSummary, SiteReport as SiteReportData } from "@/lib/report-types";
-import { formatDuration } from "@/lib/signals";
+import { formatDuration, radioMissing } from "@/lib/signals";
 import { cn } from "@/lib/utils";
 
 /** A second's tick while listening, for the "listening for" clock. */
@@ -67,11 +67,8 @@ const ListenButton: FC<{ large?: boolean }> = ({ large = false }) => {
   );
 };
 
-/** Why listening could not start, or stopped. */
 const LiveError: FC = () => {
-  const requestError = useLive((s) => s.requestError);
-  const radioError = useLive((s) => s.snapshot.error);
-  const message = requestError ?? radioError;
+  const message = useLiveProblem();
   return message ? (
     <p role="alert" className="text-sm text-error-text">
       {message}
@@ -111,10 +108,12 @@ const LiveControls: FC = () => {
 /** Before listening: one message and the Listen button, centred. A packet from the field can be opened too. */
 const Idle: FC = () => {
   const { t } = useT();
+  const noRadio = radioMissing(useDevice());
   return (
     <div className="flex min-h-[calc(100dvh-14rem)] flex-col items-center justify-center gap-6 text-center">
       <p className="max-w-xl text-2xl font-medium tracking-tight text-balance sm:text-3xl">{t("overview.idle")}</p>
       <ListenButton large />
+      {noRadio && <p className="text-muted-foreground text-sm">{t("overview.noRadio")}</p>}
       <LiveError />
       <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-2 text-sm">
         {t("rec.packet")} <OpenPacketLink />

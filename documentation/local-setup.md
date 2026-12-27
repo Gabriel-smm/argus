@@ -94,7 +94,7 @@ To start one process at a time, from `frontend/`: `npm run dev:frontend`, `npm r
 
 ## 5. Listen
 
-1. Press **Open the demo**. On the **RF expert** page, choose **Radio** with the HackRF plugged in (`hackrf_transfer` must be on `PATH`), or **Replay** to play saved recordings with no radio. Replay reads `ARGUS_REPLAY_DIR`, default `mod-classifier/captures/2026-12-02-room-night`.
+1. Press **Open the demo**. On the **RF expert** page, choose **Radio** with the HackRF plugged in (`hackrf_transfer` must be on `PATH`), or **Replay** to play saved recordings with no radio. Replay reads `ARGUS_REPLAY_DIR`, default `mod-classifier/captures/2026-12-02-room-night`. The recordings are not in the repository; without any, the app says there is nothing to play.
 2. Press **Listen** (on the Overview or the RF expert page). The frequency rows fill in within a few seconds, and the pass counter goes up. The Overview fills in with the report ordered by risk.
 3. Alerts appear at the top as soon as they are raised. **Show example alert** (or Shift+A) adds a made-up one, labelled as simulated, to show what an alert looks like.
 4. Ask the chat, for example "What signals are around us?" or "Is anything unusual?". It answers from what Argus has heard.

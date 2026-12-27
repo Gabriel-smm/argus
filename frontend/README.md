@@ -42,13 +42,13 @@ The first page (`components/landing.tsx`) says what Argus is, with one **Open th
 
 Everyone uses one profile, `military_site_survey` from `data/context/user_profiles.json` (`SITE_PROFILE` in `hooks/use-profile.ts`). The other profiles stay in the service, but the app no longer offers them.
 
-**Set up for your team** (`components/setup.tsx`) opens from **Edit setup** in the account menu: site type, region and two phone numbers, all optional, with a preview of who the review cards will call (`POST /contacts`). Answers are saved in this browser and sent only to the local service. Site type and region pick the site profile and frequency list (see [data/context/README.md](../data/context/README.md#what-the-setup-answers-change)); phone numbers never go with a live request.
+**Set up for your team** (`components/setup.tsx`) opens from **Edit setup** in the menu at the top right: site type, region and two phone numbers, all optional, with a preview of who the review cards will call (`POST /contacts`). Answers are saved in this browser and sent only to the local service. Site type and region pick the site profile and frequency list (see [data/context/README.md](../data/context/README.md#what-the-setup-answers-change)); phone numbers never go with a live request.
 
 `/?fresh=1` starts at the landing page with nothing saved, for a clean demo.
 
 ## Navigation
 
-Every page after the landing page has a bar at the top (`components/nav-bar.tsx`): the eagle and **ARGUS** (back to the Overview), three links with the current one highlighted, then a live status (**Live · HackRF** while the radio receives, **Recording** while replaying, **No sensor** otherwise), the language menu (English, Español, Français) and the account menu (**Edit setup**, **Sign out**). On a narrow screen the links fold into a menu button. The pages follow the URL:
+Every page after the landing page has a bar at the top (`components/nav-bar.tsx`): the eagle and **ARGUS** (back to the Overview), three links with the current one highlighted, then a live status (**Live · HackRF** while the radio receives, **Recording** while replaying, **No sensor** otherwise), the language menu (English, Español, Français) and the **Menu** (**Edit setup**, **Exit demo**). On a narrow screen the links fold into a menu button. The pages follow the URL:
 
 | Page | URL | What |
 |---|---|---|
@@ -64,11 +64,11 @@ The chat panel, live polling (`components/live-sync.tsx`) and the auto-explain a
 
 The report (`components/site-report.tsx`, from `pipeline/risk.py`) is a headline, three cards and a table. The cards count the signals to **Act now**, to **Check soon** and with **No action** (to log, or normal here); a click on a card fills the table with its signals. The most urgent card that has signals is open at first. The report is fed live from `GET /live` (`pipeline/live_risk.py`) and updates as signals arrive.
 
-Each table line gives the name, the frequency and, when the radio measured one, a rough distance. Opening a line explains it: for Act now and Check soon, the review card (`components/review-card.tsx`, `POST /review`) with what Argus detected, numbered steps, who to call, **Copy report** and what not to do. Before anything is heard, the page shows only a centred message, the **Listen live** button and a link to open a packet sent from the field. A packet from before risk levels is browsed by type instead.
+Each table line gives the name, the frequency and, when the radio measured one, a rough distance. Opening a line explains it: for Act now and Check soon, the review card (`components/review-card.tsx`, `POST /review`) with what Argus detected, numbered steps, who to call, **Copy report** and what not to do. Before anything is heard, the page shows only a centred message, the **Listen live** button and a link to open a packet sent from the field. With no HackRF found, a line under the button points to Replay. A packet from before risk levels is browsed by type instead.
 
 **Authorised devices.** A list of known devices added with **Add data** is the ship's or site's authorised list. A Wi-Fi or Bluetooth device not on it is "Not on the ship's list" (or the site's): Check soon, Act now once it has stayed more than 10 minutes. Wi-Fi counts only when Gabriel's Wi-Fi frame detection confirms it, since the Wi-Fi rule can fire on noise. A network name or maker that matches Starlink or SpaceX adds "It looks like a Starlink router."
 
-**Without the radio.** Pick **Replay** on the RF expert page: Listen then plays saved recordings (`ARGUS_REPLAY_DIR`) through the same classifier and report. That is the backup if the HackRF fails.
+**Without the radio.** Pick **Replay** on the RF expert page: Listen then plays saved recordings (`ARGUS_REPLAY_DIR`) through the same classifier and report. That is the backup if the HackRF fails. The recordings are not in the repository: on a computer without any, the app says so when Replay is picked.
 
 On the report, **Add data** takes a known-devices list (`components/added-files.tsx`); the live report uses it from its next update. **Package for HQ** saves a fingerprinted file that starts with the same risk-ordered summary, then the plain-English findings and the scan log (`lib/packet.ts`).
 
@@ -114,7 +114,7 @@ components/stop-list.tsx        one row per stop: its spectrum and steadiest lab
 components/data-page.tsx        Reliability: figures, bar charts and known problems
 components/landing.tsx          the first page, and the frame of the pages without the bar
 components/setup.tsx            Set up for your team
-components/account-menu.tsx     the account menu: Edit setup, Sign out
+components/account-menu.tsx     the menu at the top right: Edit setup, Exit demo
 components/language-menu.tsx    the globe button: English, Spanish, French
 components/location-line.tsx    the site's location, with a warning when a signal sits on GPS
 components/site-report.tsx      the report: three priority cards and the signal table

@@ -24,7 +24,7 @@ type ProfileState = SavedProfile & {
   /** Keep the setup answers and close the setup screen. */
   saveSetup: (fields: ProfileFields) => void;
   /** Forget every answer, and go back to the landing page. */
-  signOut: () => void;
+  exitDemo: () => void;
   /** The setup screen is open ("Edit setup"). */
   editing: boolean;
   editSetup: () => void;
@@ -91,7 +91,7 @@ export const useProfile = create<ProfileState>((set, get) => ({
     save(next);
   },
 
-  signOut: () => {
+  exitDemo: () => {
     set({ ...EMPTY_SAVED, editing: false });
     try {
       window.localStorage.removeItem(STORAGE_KEY);

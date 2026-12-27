@@ -77,6 +77,12 @@ export type Device = {
   span_hz?: number;
 };
 
+/** The HackRF would listen, but none is found. */
+export const radioMissing = (device: Device | null) => device?.kind === "radio" && !device.connected;
+
+/** Replay is picked, but this computer has no saved recordings. */
+export const replayEmpty = (device: Device | null) => device?.kind === "replay" && !device.connected;
+
 export type Snapshot = {
   listening: boolean;
   source: "radio" | "replay" | null;

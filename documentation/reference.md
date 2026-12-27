@@ -21,7 +21,7 @@ Started at SprintHack@ND and built by Gabriel Marques, Diana Lara, Inez Odon, Jo
 
 ## What it does
 
-Press **Open the demo** and, if you like, fill in **Edit setup** in the account menu. Then press **Listen**: Argus visits 12 everyday frequencies in turn with a HackRF (receive only), names each signal it finds, and keeps the labels over the last few passes.
+Press **Open the demo** and, if you like, fill in **Edit setup** in the **Menu**. Then press **Listen**: Argus visits 12 everyday frequencies in turn with a HackRF (receive only), names each signal it finds, and keeps the labels over the last few passes.
 
 - **Overview**: what needs doing, ordered by risk (act now, check soon, logged), with a review card per flagged signal: what to check, who to call, and a report to copy. **Package for HQ** saves the result as a file someone else can open.
 - **RF expert**: the receiver, a spectrum and waterfall per frequency, and the alerts: something on GPS or a restricted band, a wide signal that never stops in a shared band (possible jamming), or an unknown signal that keeps coming back. Each alert says why it stands out and what to check next, never "hostile".
