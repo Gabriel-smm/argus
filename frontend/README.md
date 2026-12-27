@@ -68,7 +68,7 @@ Each table line gives the name, the frequency and, when the radio measured one, 
 
 **Authorised devices.** A list of known devices added with **Add data** is the ship's or site's authorised list. A Wi-Fi or Bluetooth device not on it is "Not on the ship's list" (or the site's): Check soon, Act now once it has stayed more than 10 minutes. Wi-Fi counts only when Gabriel's Wi-Fi frame detection confirms it, since the Wi-Fi rule can fire on noise. A network name or maker that matches Starlink or SpaceX adds "It looks like a Starlink router."
 
-**Without the radio.** Pick **Replay** on the RF expert page: Listen then plays saved recordings (`ARGUS_REPLAY_DIR`) through the same classifier and report. That is the backup if the HackRF fails. The recordings are not in the repository: on a computer without any, the app says so when Replay is picked.
+**Without the radio.** Pick **Replay** on the RF expert page: Listen then plays saved recordings (`ARGUS_REPLAY_DIR`) through the same classifier and report. That is the backup if the HackRF fails. The recordings are not in the repository but in the release [`demo-replay-2026-12`](https://github.com/Gabriel-smm/argus/releases/tag/demo-replay-2026-12); on a computer without them, the app says so when Replay is picked.
 
 On the report, **Add data** takes a known-devices list (`components/added-files.tsx`); the live report uses it from its next update. **Package for HQ** saves a fingerprinted file that starts with the same risk-ordered summary, then the plain-English findings and the scan log (`lib/packet.ts`).
 

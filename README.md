@@ -79,6 +79,12 @@ npm install
 npm run dev
 ```
 
+No HackRF? Download the [demo recordings](https://github.com/Gabriel-smm/argus/releases/tag/demo-replay-2026-12) (108 MB) for Replay, from the repository root:
+
+```bash
+curl -L https://github.com/Gabriel-smm/argus/releases/download/demo-replay-2026-12/argus-demo-replay.tar.gz | tar xz -C mod-classifier
+```
+
 Then open <http://localhost:3000>, press **Open the demo**, choose **Radio** or **Replay** on the RF expert page, and press **Listen**. `npm run dev` starts the web app, the chat agent and the Argus service together.
 
 ## Read more
