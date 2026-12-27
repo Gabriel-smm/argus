@@ -8,7 +8,7 @@ Argus tells you which radio signals are around you, in plain language. It listen
 
 ## The app
 
-![The Argus app saying "All clear", with Bluetooth, cellular and FM radio named and one signal it could not name](documentation/assets/app.png)
+![The Argus app saying "All clear", with Bluetooth, cellular, a digital signal and FM radio named, and two signals it could not name](documentation/assets/app.png)
 
 The app puts what needs attention first, and a chat answers questions such as "Is anything unusual?"
 
